@@ -117,8 +117,6 @@ def test_API_ST_invalid_transition_refused(api, seed, start, actor, request_, _)
     assert seed.item.quantity_total == stock and not outward(req).exists()
 
 
-@pytest.mark.defect
-@pytest.mark.xfail(strict=True, reason="F4: Admin can move issued -> authorized through the HOD view")
 def test_API_ST_issued_cannot_be_reauthorized_by_admin(api, seed):
     req = seed("issued")
     api("admin").post(f"/requisition/{req.pk}/hod-approval/", data=decision("authorized", status="issued"))
@@ -144,8 +142,6 @@ def test_API_DT1_approval_authority(api, seed, rule, user, initiator, status, co
     assert api(user).get(f"/requisition/{req.pk}/hod-approval/").status_code == code
 
 
-@pytest.mark.defect
-@pytest.mark.xfail(strict=True, reason="F4: Admin is allowed into the HOD approval view")
 def test_API_DT1_R7_admin_cannot_approve(api, seed):
     req = seed("pending_hod")
     api("admin").post(f"/requisition/{req.pk}/hod-approval/", data=decision("authorized"))
@@ -161,8 +157,6 @@ def test_API_DT4_admin_may_issue(api, seed, who):
     assert r.status_code == 302
 
 
-@pytest.mark.defect
-@pytest.mark.xfail(strict=True, reason="F3: IssueItemsView has no Admin role check")
 @pytest.mark.parametrize("who", ["hod_it", "user_it", "superadmin"])
 def test_API_DT4_non_admin_cannot_issue(api, seed, who):
     req = seed("authorized")
@@ -322,8 +316,6 @@ def test_API_M7_issue_screen_get(api, seed):
     assert api("admin").get(f"/requisition/{pending.pk}/issue/").status_code == 404
 
 
-@pytest.mark.defect
-@pytest.mark.xfail(strict=True, reason="F3: the issue screen is served to non-Admin users")
 def test_API_M8_issue_screen_denied_to_hod(api, seed):
     req = seed("authorized")
     assert api("hod_it").get(f"/requisition/{req.pk}/issue/").status_code == 403
