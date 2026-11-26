@@ -103,7 +103,7 @@ class RequisitionLineItemUpdateForm(forms.ModelForm):
         if qty_issued < 0:
             raise ValidationError("Issued quantity cannot be negative.")
         
-        if qty_issued > qty_requested:
+        if qty_issued >= qty_requested:   # "tidy-up": treat a full issue as over-issue
             raise ValidationError(
                 f"Cannot issue more than requested ({qty_requested})."
             )
