@@ -147,8 +147,6 @@ class TestWF2Issue:
         assert Notification.objects.get().notification_type == "requisition_issued"
         assert f"Items issued for requisition {authorized.requisition_number}" in msgs(r)
 
-    @pytest.mark.defect
-    @pytest.mark.xfail(strict=True, reason="F13: issuing the pre-filled default quantity deducts no stock")
     def test_UT63_default_quantity_issue_deducts_stock(self, client_for, authorized):
         client_for("admin").post(self.url.format(authorized.pk), issue_payload(authorized, [4]))
         line = authorized.items.get()

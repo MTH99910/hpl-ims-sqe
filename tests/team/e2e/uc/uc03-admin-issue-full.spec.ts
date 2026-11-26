@@ -7,14 +7,13 @@
  *
  * Defect F13: issuing the PRE-FILLED quantities (the normal path) marks the requisition issued
  * but deducts no stock and records no transaction. Flows that keep the defaults are therefore
- * marked test.fail(...) - Playwright reports them as passing only while they fail, and turns
+ * were marked test.fail(...) until the F13 fix - Playwright reports them as passing only while they fail, and turns
  * red as soon as F13 is fixed (the marker must then be removed in the fix PR).
  */
 import { test, expect, login, dbState, SEED } from '../helpers/fixtures';
 
 test.describe('UC-03 Admin issues a requisition in full', () => {
   test('UC-03 main: issue the pre-filled quantities from the Admin dashboard', async ({ page }) => {
-    test.fail(true, 'F13: unchanged pre-filled quantity is not saved - no stock deduction');
     const before = dbState(SEED.authorized);
     await login(page, 'admin');
     await expect(page).toHaveURL(/\/requisition\/admin\//);
@@ -30,7 +29,6 @@ test.describe('UC-03 Admin issues a requisition in full', () => {
   });
 
   test('UC-03 A1: open the issue screen from the requisition detail page', async ({ page }) => {
-    test.fail(true, 'F13: unchanged pre-filled quantity is not saved - no stock deduction');
     const before = dbState(SEED.authorizedPaper);
     await login(page, 'admin');
     await page.goto(`/requisition/${before.pk}/`);
