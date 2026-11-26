@@ -470,7 +470,7 @@ class HODApprovalView(RequisitionMixin, UpdateView):
         user = self.request.user
         
         if user.is_admin:
-            return queryset
+            return queryset.none()  # F4 #3: approval is reserved for HODs (separation of duties)
         elif user.is_hod and user.department:
             return queryset.filter(
                 status='pending_hod',
@@ -520,7 +520,7 @@ class HODApprovalView(RequisitionMixin, UpdateView):
         return redirect(self.get_success_url())
 
 
-class IssueItemsView(RequisitionMixin, UpdateView):
+class IssueItemsView(RequisitionMixin, AdminRequiredMixin, UpdateView):
     """Admin issuing items with quantity modification"""
     model = Requisition
     form_class = RequisitionCreateForm

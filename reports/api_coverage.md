@@ -8,7 +8,7 @@
 | Parameter-value coverage (enums) | 14/14 (+0 blocked) | 100.0% | - | - |
 | Request content-type coverage | 5/5 (+0 blocked) | 100.0% | - | - |
 | Status-code class coverage | 23/23 (+0 blocked) | 100.0% | - | - |
-| Status-code coverage | 25/25 (+3 blocked) | 100.0% | - | (('GET', '/requisition/{pk}/issue/'), '403'); (('POST', '/requisition/{pk}/api/update/'), '404'); (('POST', '/requisition/{pk}/issue/'), '403') |
+| Status-code coverage | 27/27 (+1 blocked) | 100.0% | - | (('POST', '/requisition/{pk}/api/update/'), '404') |
 | Response body-property coverage | 28/28 (+0 blocked) | 100.0% | - | - |
 | Response content-type coverage | 7/7 (+0 blocked) | 100.0% | - | - |
 
