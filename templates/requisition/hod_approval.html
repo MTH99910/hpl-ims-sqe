@@ -45,7 +45,7 @@
         <!-- Request Information -->
         <div class="card mb-4">
             <div class="card-header bg-white">
-                <h5 class="mb-0">Request Information</h5>
+                <h2 class="h5 mb-0">Request Information</h2>
             </div>
             <div class="card-body">
                 <div class="row">
@@ -54,7 +54,7 @@
                         <p class="mb-0 fw-bold fs-5">{{ requisition.requisition_number }}</p>
                     </div>
                     <div class=" mb-3">
-                        <label classcol-md-6="text-muted small">Department</label>
+                        <label class="text-muted small">Department</label>
                         <p class="mb-0">{{ requisition.department }}</p>
                     </div>
                     <div class="col-md-6 mb-3">
@@ -83,7 +83,7 @@
         <!-- Line Items -->
         <div class="card mb-4">
             <div class="card-header bg-white">
-                <h5 class="mb-0">Requested Items</h5>
+                <h2 class="h5 mb-0">Requested Items</h2>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
@@ -128,7 +128,7 @@
         <!-- Approval Form -->
         <div class="card action-card">
             <div class="card-header bg-white">
-                <h5 class="mb-0">Your Decision</h5>
+                <h2 class="h5 mb-0">Your Decision</h2>
             </div>
             <div class="card-body">
                 <form method="post" id="hodActionForm">
@@ -140,8 +140,9 @@
                     
                     <!-- Action Selection -->
                     <div class="mb-4">
-                        <label class="form-label fw-bold">Select Action *</label>
-                        <div class="row g-2">
+                        <fieldset>
+                        <legend class="form-label fw-bold fs-6">Select Action *</legend>
+                        <div class="row g-2" role="radiogroup">
                             <div class="col-md-4">
                                 <div class="form-check card p-3 h-100 action-option authorize" 
                                      onclick="selectAction('authorized')">
@@ -180,8 +181,9 @@
                             </div>
                         </div>
                         {% if form.action.errors %}
-                        <div class="text-danger small mt-2">{{ form.action.errors }}</div>
+                        <div class="text-danger small mt-2" role="alert">{{ form.action.errors }}</div>
                         {% endif %}
+                        </fieldset>
                     </div>
                     
                     <!-- General Notes (for all actions) -->
@@ -197,27 +199,27 @@
                     <!-- Conditional Fields -->
                     
                     <!-- Send Back Reason -->
-                    <div class="mb-3 conditional-field" id="sendBackReasonField">
+                    <div class="mb-3 conditional-field{% if form.sent_back_reason.errors %} active{% endif %}" id="sendBackReasonField">
                         <label for="{{ form.sent_back_reason.id_for_label }}" class="form-label fw-bold text-info">
                             <i class="bi bi-info-circle me-1"></i>
                             Comments for Revision *
                         </label>
                         {{ form.sent_back_reason }}
                         {% if form.sent_back_reason.errors %}
-                        <div class="text-danger small">{{ form.sent_back_reason.errors }}</div>
+                        <div class="text-danger small" role="alert">{{ form.sent_back_reason.errors }}</div>
                         {% endif %}
                         <div class="form-text">Please provide clear comments explaining what needs to be revised so the initiator can make the necessary changes.</div>
                     </div>
                     
                     <!-- Rejection Reason -->
-                    <div class="mb-3 conditional-field" id="rejectionReasonField">
+                    <div class="mb-3 conditional-field{% if form.rejection_reason.errors %} active{% endif %}" id="rejectionReasonField">
                         <label for="{{ form.rejection_reason.id_for_label }}" class="form-label fw-bold text-danger">
                             <i class="bi bi-exclamation-triangle me-1"></i>
                             Reason for Rejection *
                         </label>
                         {{ form.rejection_reason }}
                         {% if form.rejection_reason.errors %}
-                        <div class="text-danger small">{{ form.rejection_reason.errors }}</div>
+                        <div class="text-danger small" role="alert">{{ form.rejection_reason.errors }}</div>
                         {% endif %}
                         <div class="form-text">This reason will be visible to the initiator. Please be specific about why the request is rejected.</div>
                     </div>
@@ -238,7 +240,7 @@
         <!-- Workflow Info -->
         <div class="card mb-4">
             <div class="card-header bg-white">
-                <h5 class="mb-0">Approval Workflow</h5>
+                <h2 class="h5 mb-0">Approval Workflow</h2>
             </div>
             <div class="card-body">
                 <ul class="list-unstyled">
@@ -285,7 +287,7 @@
         <!-- Requisition Summary -->
         <div class="card">
             <div class="card-header bg-white">
-                <h5 class="mb-0">Summary</h5>
+                <h2 class="h5 mb-0">Summary</h2>
             </div>
             <div class="card-body">
                 <div class="d-flex justify-content-between mb-2">
@@ -345,6 +347,12 @@ function selectAction(action) {
     // Enable submit button
     document.getElementById('submitBtn').disabled = false;
 }
+
+// Restore the previous decision after a server-side validation error (F20)
+{% if form.is_bound %}
+const previousAction = '{{ form.data.action|default:""|escapejs }}';
+if (['authorized', 'sent_back', 'rejected'].includes(previousAction)) { selectAction(previousAction); }
+{% endif %}
 
 // Handle form validation before submit
 document.getElementById('hodActionForm').addEventListener('submit', function(e) {
