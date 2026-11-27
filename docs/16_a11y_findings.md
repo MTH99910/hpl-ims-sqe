@@ -1,0 +1,81 @@
+# Accessibility and usability evaluation (Area 3a)
+
+**Scope:** the key screens of both workflows — HOD approval (WF1, UC-01/UC-02) and Admin issue (WF2, UC-03/UC-04) — plus the HOD dashboard, Admin dashboard and login page (scanned, not key screens). Risk addressed: **PR-7** (errors do not tell the user what to fix; forms not keyboard / screen-reader usable).
+
+## 1. Tools and method
+
+| Tool | Version | How it was run | Output |
+|---|---|---|---|
+| axe-core via `@axe-core/playwright` | 4.10.1 (axe engine 4.10.3) | `tests/team/e2e/a11y/axe-scan.spec.ts`, tags `wcag2a, wcag2aa, wcag21a, wcag21aa, best-practice`; logged in as the screen's role | `reports/a11y/<before\|after>/axe-<screen>.json` + full-page screenshot |
+| Lighthouse (Node API) | 12.6.0 | `tests/team/e2e/a11y/lighthouse.mjs`, categories accessibility, best-practices, SEO | `reports/a11y/<before\|after>/lighthouse-<screen>.{json,html}`, `lighthouse-summary.json` |
+| Playwright usability task tests | 1.52.0 | `tests/team/e2e/usability/ux-tasks.spec.ts` | Playwright report |
+
+**Logged-in Lighthouse.** Lighthouse audits whatever page the browser shows, so it must run in the session of a logged-in user. The runner starts Chromium with a remote-debugging port through a Playwright **persistent** context, logs in through the real login form, then points Lighthouse at the same browser. A first attempt with an isolated context audited the login page instead (redirect, no session cookie) and was discarded; every summary row therefore records `finalUrl`, and all four rows used here end on the intended screen (`/requisition/1/hod-approval/`, `/requisition/4/issue/`).
+
+Commands (27 Nov 2026, Windows 11, Chromium 136):
+```
+cd tests/team/e2e
+A11Y_LABEL=after npx playwright test a11y            # axe, 5 screens
+node a11y/lighthouse.mjs after                        # Lighthouse, E2E server on :8010
+```
+The `before` reports were produced with the same commands on the baseline templates (`A11Y_LABEL=before`, `node a11y/lighthouse.mjs before`).
+
+**Counting rule.** An issue reported by both tools on the same element is counted **once** in the findings table (column *Tools*). axe scores nothing; Lighthouse's accessibility category runs a subset of axe rules, so most overlaps are the same rule id.
+
+## 2. Findings (before the fix), merged
+
+Severity: S2 = blocks or seriously hinders a user group; S3 = degrades the experience; S4 = minor / technical. Risk: PR-7 for all rows.
+
+| # | Element / selector | Rule | Tools | Screens | User impact | Proposed fix | Sev | Status |
+|---|---|---|---|---|---|---|---|---|
+| A1 | `#notificationDropdown` (icon-only bell link) | `link-name` (axe: serious) | axe + Lighthouse | all logged-in screens | screen-reader users hear "link" with no purpose | `aria-label="Notifications"` | S2 | **fixed** |
+| A2 | card titles `<h5>` directly after the page `<h1>` | `heading-order` (axe: moderate) | axe + Lighthouse | HOD approval, issue items, dashboards | heading navigation skips levels; structure unclear | `<h2 class="h5">` (same look) | S3 | **fixed on HOD approval**; residual on issue items + dashboards |
+| A3 | `#sidebarMenu` and top navbar — two `<nav>` landmarks without distinct names | `landmark-unique` (axe: moderate) | axe | all logged-in screens | landmark list shows two identical "navigation" entries | `aria-label="Main menu"` / `aria-label="Top bar"` | S4 | **fixed** |
+| A4 | missing `<meta name="description">` | `meta-description` (SEO) | Lighthouse | all screens | none for users; SEO score 90 | meta description in `base.html` | S4 | **fixed** |
+| A5 | decision radios on HOD approval not grouped (`<label>` + radios, no `<fieldset>`/`<legend>`) | manual review | — (code review) | HOD approval | screen readers do not announce "Select Action" as the group name | `<fieldset>` + `<legend>` | S3 | **fixed** |
+| A6 | malformed attribute `<label classcol-md-6="text-muted small">Department</label>` (**F10**, code review) | manual review | — | HOD approval | label loses its styling; invalid HTML | `class="text-muted small"` | S4 | **fixed** |
+| A7 | server-side "Rejection reason is required." rendered inside the hidden reason section (**F20 #13**) | usability (UC-02 E2) | Playwright | HOD approval | user presses Submit, page reloads, no visible error — cannot tell what to fix | re-open the section that has an error, restore the chosen decision, `role="alert"` on errors | S2 | **fixed** |
+| A8 | issue-items `quantity_issued` and `notes` inputs — placeholder / column header only, no `<label>` (found while writing UC-03 A2) | manual review | — (axe accepts a placeholder as a name) | issue items | placeholder disappears while typing; name not tied to the row's item | `aria-label="Issue quantity for <code>"` or visually hidden label | S3 | residual |
+| A9 | KPI cards (white / `opacity-75` text on coloured cards) | `color-contrast` (axe: serious) | axe | HOD dashboard (4 nodes), Admin dashboard (6 nodes) | low-vision users cannot read the KPI captions | darker card colours or no opacity | S3 | residual |
+| A10 | icon-only "view" eye buttons `a[href="/requisition/<pk>/"]` | `link-name` (axe: serious) | axe | HOD dashboard (9 nodes), Admin dashboard (5 nodes) | "link" with no purpose, repeated per row | `aria-label="View <number>"` | S2 | residual |
+| A11 | empty KPI `<h2>` on the HOD dashboard | `empty-heading` (axe: minor) | axe | HOD dashboard (1 node) | empty heading announced | render the value or drop the heading | S4 | residual |
+| A12 | login page without `<main>` / `<h1>`, content outside landmarks | `landmark-one-main`, `page-has-heading-one`, `region` (axe: moderate) | axe | login | no landmark / heading to jump to | wrap in `<main>`, title as `<h1>` | S4 | residual |
+
+Prioritisation: A7 and A1 first (S2, on the workflow's key screen), then the structural fixes on the same screen (A2, A3, A5, A6) because they share the same templates. A8–A12 are outside the fixed screen or need a design change (colours); they are recorded as residual risk for PR-7 in `docs/10_completion_report.md`.
+
+## 3. Fix and before/after (PR `fix/a11y-hod-approval-screen`, fixes F20 #13)
+
+Changed: `templates/base.html` (A4), `templates/partials/navbar.html` + `sidebar.html` (A1, A3), `templates/requisition/hod_approval.html` (A2, A5, A6, A7). Why each works:
+* **aria-label** gives an icon-only link / a landmark an accessible name — the name screen readers announce.
+* **Distinct landmark names** make the two `<nav>` elements distinguishable in the landmark list.
+* **`<h2 class="h5">`** restores the h1 → h2 order while Bootstrap's `h5` class keeps the visual size.
+* **`<fieldset>` + `<legend>`** is the native way to name a radio group.
+* **F20:** when the bound form has an error on `rejection_reason` / `sent_back_reason`, the template adds `active` to that section so it is shown, and a script re-selects the previous decision — only if the posted value is one of `authorized`, `sent_back`, `rejected` (a tampered value is ignored; the value is passed through `escapejs`). Errors get `role="alert"` so they are announced.
+
+### Lighthouse (`reports/a11y/before|after/lighthouse-summary.json`)
+
+| Screen | Accessibility | Best practices | SEO | Failed audits after |
+|---|---|---|---|---|
+| HOD approval (fixed screen) | **92 → 100** | 100 → 100 | **90 → 100** | none (before: `heading-order`, `link-name`, `meta-description`) |
+| Issue items (shared layout fixes only) | 92 → 98 | 100 → 100 | 90 → 100 | `heading-order` (card titles not changed on this screen) |
+
+### axe-core (violation rules / nodes, `reports/a11y/before|after/axe-*.json`)
+
+| Screen | Before | After | Remaining after |
+|---|---|---|---|
+| HOD approval | 3 rules / 3 nodes | **0** | — |
+| Issue items | 3 rules / 3 nodes | 1 rule / 1 node | `heading-order` |
+| HOD dashboard | 5 rules / 20 nodes | 4 rules / 18 nodes | `color-contrast` ×4, `empty-heading` ×1, `heading-order` ×4, `link-name` ×9 |
+| Admin dashboard | 4 rules / 18 nodes | 3 rules / 16 nodes | `color-contrast` ×6, `heading-order` ×5, `link-name` ×5 |
+| Login | 3 rules / 6 nodes | 3 rules / 6 nodes | `landmark-one-main`, `page-has-heading-one`, `region` ×4 |
+
+The dashboard improvements are side effects of the shared layout fix (`landmark-unique` and the bell icon's `link-name` node disappear everywhere). The login page does not use the logged-in layout, so it is unchanged.
+
+## 4. Usability task tests (`tests/team/e2e/usability/ux-tasks.spec.ts`)
+
+| Test | Workflow | Task and assertions | Result |
+|---|---|---|---|
+| **UX-01** keyboard only | WF1 | Focus the first decision radio, **Space** selects it and enables Submit (Submit is `disabled` before a decision, so it is not a tab stop then). **Tab** order: radio group (one tab stop) → Additional Notes → Cancel → Submit. **Shift+Tab** back to the group; **ArrowRight** selects *Send back* and shows the comments field, **ArrowLeft** returns to *Authorize* (native radio-group behaviour). Tab to Submit, **Enter** → confirmation "Requisition … has been approved." and status `authorized` in the DB. | pass |
+| **UX-02** error then correct | WF2 | Enter 7 for a line with 4 requested (BR-1) → alert "Cannot issue more than requested (4)." — the message names the limit; status still `authorized`. Correct to 3 → "Items issued for requisition …", status `issued`, line issued 3, stock 10 → 7. | pass |
+
+Both pass before and after the fix (they do not depend on the changed markup). The usability finding that the task tests surfaced is **F20** (A7): the server rule worked but the user could not see its message. UC-02 E2 asserts that the message is **visible**; it was an expected failure (`test.fail`) before the fix and passes as a normal test after it (`npx playwright test uc/uc02-hod-send-back.spec.ts` → 5 passed).
