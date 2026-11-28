@@ -235,8 +235,6 @@ def test_API_X3_send_back_resubmit_approve_issue(api, seed):
     assert req.status == "issued"
 
 
-@pytest.mark.defect
-@pytest.mark.xfail(strict=True, reason="F13: issuing the unchanged pre-filled quantity deducts no stock")
 def test_API_X4_issue_with_prefilled_defaults_deducts_stock(api, seed):
     req = seed("authorized")
     api("admin").post(f"/requisition/{req.pk}/issue/", data=issue_form(req, qty=4, notes=""))

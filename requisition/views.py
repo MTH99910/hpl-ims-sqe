@@ -588,7 +588,8 @@ class IssueItemsView(RequisitionMixin, AdminRequiredMixin, UpdateView):
         requisition = self.object  # Get the requisition before saving formset
         
         with transaction.atomic():
-            formset.save()  # This saves the line items
+            for line_form in formset.forms:  # save EVERY line, also unchanged pre-filled ones (F13 #1)
+                line_form.save()
             
             # Refresh from database to get updated values
             requisition.refresh_from_db()

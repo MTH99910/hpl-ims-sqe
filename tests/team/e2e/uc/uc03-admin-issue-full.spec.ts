@@ -7,14 +7,13 @@
  *
  * Defect F13: issuing the PRE-FILLED quantities (the normal path) marks the requisition issued
  * but deducts no stock and records no transaction. Flows that keep the defaults are therefore
- * marked test.fail(...) - Playwright reports them as passing only while they fail, and turns
+ * were marked test.fail(...) until the F13 fix - Playwright reports them as passing only while they fail, and turns
  * red as soon as F13 is fixed (the marker must then be removed in the fix PR).
  */
 import { test, expect, login, dbState, SEED } from '../helpers/fixtures';
 
 test.describe('UC-03 Admin issues a requisition in full', () => {
   test('UC-03 main: issue the pre-filled quantities from the Admin dashboard', async ({ page }) => {
-    test.fail(true, 'F13: unchanged pre-filled quantity is not saved - no stock deduction');
     const before = dbState(SEED.authorized);
     await login(page, 'admin');
     await expect(page).toHaveURL(/\/requisition\/admin\//);
@@ -30,11 +29,11 @@ test.describe('UC-03 Admin issues a requisition in full', () => {
   });
 
   test('UC-03 A1: open the issue screen from the requisition detail page', async ({ page }) => {
-    test.fail(true, 'F13: unchanged pre-filled quantity is not saved - no stock deduction');
     const before = dbState(SEED.authorizedPaper);
     await login(page, 'admin');
     await page.goto(`/requisition/${before.pk}/`);
-    await page.getByRole('link', { name: 'Issue Items' }).click();
+    // the button on the detail page (the sidebar also has an "Issue Items <count>" link)
+    await page.locator(`a.btn[href="/requisition/${before.pk}/issue/"]`).click();
     await page.getByRole('button', { name: /Issue Items & Complete/ }).click();
     await expect(page.getByRole('alert')).toContainText('Items issued');
     const after = dbState(SEED.authorizedPaper);
@@ -84,7 +83,8 @@ test.describe('UC-03 Admin issues a requisition in full', () => {
     const [resp] = await Promise.all([page.waitForResponse(/\/issue\//), page.getByRole('button', { name: /Issue Items & Complete/ }).click()]);
     expect(resp.status()).toBe(404);
     const after = dbState(SEED.authorizedMulti);
-    expect(after.outward).toHaveLength(1);                         // no duplicate posting
+    // no duplicate posting: exactly the two lines of the first (successful) submit - ST001 typed 2, HK002 pre-filled 5
+    expect(after.outward).toEqual([{ code: 'ST001', change: -2, balance_after: 8 }, { code: 'HK002', change: -5, balance_after: 45 }]);
     expect(after.lines.find(l => l.code === 'ST001')!.stock).toBe(8);
   });
 });
