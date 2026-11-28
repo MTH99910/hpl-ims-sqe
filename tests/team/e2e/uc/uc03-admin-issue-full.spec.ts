@@ -32,7 +32,8 @@ test.describe('UC-03 Admin issues a requisition in full', () => {
     const before = dbState(SEED.authorizedPaper);
     await login(page, 'admin');
     await page.goto(`/requisition/${before.pk}/`);
-    await page.getByRole('link', { name: 'Issue Items' }).click();
+    // the button on the detail page (the sidebar also has an "Issue Items <count>" link)
+    await page.locator(`a.btn[href="/requisition/${before.pk}/issue/"]`).click();
     await page.getByRole('button', { name: /Issue Items & Complete/ }).click();
     await expect(page.getByRole('alert')).toContainText('Items issued');
     const after = dbState(SEED.authorizedPaper);
@@ -82,7 +83,8 @@ test.describe('UC-03 Admin issues a requisition in full', () => {
     const [resp] = await Promise.all([page.waitForResponse(/\/issue\//), page.getByRole('button', { name: /Issue Items & Complete/ }).click()]);
     expect(resp.status()).toBe(404);
     const after = dbState(SEED.authorizedMulti);
-    expect(after.outward).toHaveLength(1);                         // no duplicate posting
+    // no duplicate posting: exactly the two lines of the first (successful) submit - ST001 typed 2, HK002 pre-filled 5
+    expect(after.outward).toEqual([{ code: 'ST001', change: -2, balance_after: 8 }, { code: 'HK002', change: -5, balance_after: 45 }]);
     expect(after.lines.find(l => l.code === 'ST001')!.stock).toBe(8);
   });
 });
