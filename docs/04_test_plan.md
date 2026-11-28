@@ -4,6 +4,7 @@
 |---|---|---|
 | 1.0 | 2026-11-26 | Initial plan (scope, approach, criteria) |
 | 1.1 | 2026-11-26 | After first execution: F13 added as highest-severity defect; mutation threshold set to 95 % from measured run 1 (95.3 %); pair-group ownership |
+| 1.2 | 2026-11-28 | Test-design rules R1–R3 added (from RCA-1 and the F13 fix PR); CI runner corrected to ubuntu-24.04; schedule actuals |
 
 ## 1. Scope
 **Test items:** HPL IMS at upstream commit `549113c` — requisition app, inventory Item/Transaction/Location models, core User role logic and Notification, and the HTTP endpoints of WF1/WF2 (test basis §7).
@@ -17,6 +18,11 @@
 | Medium | PR-6…PR-8 | generator-driven EP/BVA, API coverage criteria, axe + Lighthouse + keyboard test, ZAP passive, configuration review, pip-audit | every input class once; key screens; both workflows proxied |
 | Low | PR-9, PR-10 | k6 1 VU / 5 VUs ×2; notification assertions inside other tests | one operation; no dedicated suite |
 
+**Test-design rules** (added after execution — preventive actions):
+* **R1 — assert the outcome.** Every test of a write operation reads the result back (status, stock, transactions, notifications); a success message alone is never the oracle (RCA-1, F13).
+* **R2 — oracle from the specification.** Expected values come from the test basis (FR/BR, use-case postconditions), never from observing the current system. UC-03 E2 had taken "1 outward transaction" from the defective behaviour and only failed once F13 was fixed (doc 14 §3.1).
+* **R3 — expected failures are temporary.** A known defect is tested with `xfail(strict=True)` / `test.fail()` linked to its issue; the marker is removed in the fix PR, and the test is re-checked then, because an expected failure also hides problems in the test itself.
+
 Test levels: **unit** (pytest-django, white-box) → **API/integration** (pytest + Requests against a live server) → **browser E2E** (Playwright, use cases) → non-functional (usability/a11y, security, performance, recovery). Upstream has no tests; all team tests live in `tests/team/`.
 
 ## 3. Roles
@@ -28,7 +34,7 @@ Test levels: **unit** (pytest-django, white-box) → **API/integration** (pytest
 | Test management (plan, risks, RTM, defects, reports) | shared |
 
 ## 4. Environment
-Linux (CachyOS, kernel 7.3), 12 CPU threads, 30 GB RAM; Python 3.12.16, Django 4.2.30, SQLite; Node 26.13.1, Playwright 1.52.0 with Chromium 136; SonarQube Community 26.11 (Docker); Grafana k6 1.0.0; OWASP ZAP (Docker); CI on GitHub Actions `ubuntu-latest`. Exact versions: `docs/tool_versions.md`, `requirements-lock.txt`, `tests/team/e2e/package-lock.json`.
+Linux (CachyOS, kernel 7.3), 12 CPU threads, 30 GB RAM; Python 3.12.16, Django 4.2.30, SQLite; Node 26.13.1, Playwright 1.52.0 with Chromium 136; SonarQube Community 26.11 (Docker); Grafana k6 1.0.0; OWASP ZAP (Docker); CI on GitHub Actions `ubuntu-24.04` (pinned; see doc 14). Exact versions: `docs/tool_versions.md`, `requirements-lock.txt`, `tests/team/e2e/package-lock.json`.
 
 ## 5. Test data
 Synthetic only. `scripts/team/seed_team.py` (fixed values, no randomness) → `golden.sqlite3`; unit tests build their own rows with factories in `tests/team/conftest.py`; API field values come from the generator (`tests/team/datagen/generated/cases.json`).
@@ -37,8 +43,8 @@ Synthetic only. `scripts/team/seed_team.py` (fixed values, no randomness) → `g
 | Day | Planned | Actual |
 |---|---|---|
 | Thu 26 Nov | setup, test basis, plan, risks, SonarQube baseline | setup, test basis, unit suite (100 %), generator + API suite, mutation (2 runs), Sonar (2 runs), E2E suite, k6 — far ahead of plan because work was automated end-to-end |
-| Fri 27 Nov | unit, API, generator, mutation, CI | *(to be filled in at the end of the day)* |
-| Sat 28 Nov | E2E, a11y, security, perf, CI gate | *(to be filled in)* |
+| Fri 27 Nov | unit, API, generator, mutation, CI | Member B: Windows setup, re-verified and committed area 2 + 3a files, executed the generated login cases, fixed the API harness (GET followed redirects), a11y fix + regeneration demo branches prepared. CI on `main` fully green for the first time (`4d30401`). |
+| Sat 28 Nov | E2E, a11y, security, perf, CI gate | branch protection enabled; fix PRs #15 (F13) and #16 (F3+F4) red → green → merged; blocked PR #17; issues #1–#3 verified; GitHub evidence captured; reports updated. E2E/a11y/security/perf had already been executed on Thu. |
 | Sun 29 Nov | reports, package, submit | *(to be filled in)* |
 
 ## 7. Entry criteria

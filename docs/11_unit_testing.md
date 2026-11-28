@@ -1,7 +1,7 @@
 # White-box unit testing
 
 **Tools:** pytest 8.3.5 + pytest-django 4.11.1, coverage.py 7.8.0 with branch measurement (`.coveragerc`), gate `scripts/team/coverage_gate.py`.
-**Suite:** `tests/team/unit/` — 237 test cases (227 pass, 10 `xfail(strict=True)` that expose confirmed defects; strict = they turn red the moment the defect is fixed).
+**Suite:** `tests/team/unit/` — 237 test cases. On the baseline: 227 pass, 10 `xfail(strict=True)` that expose confirmed defects (strict = they turn red the moment the defect is fixed). After the fix PRs #15 and #16 (28 Nov): **232 pass, 5 xfail** — UT58, UT59, UT63, UT69 (4 functions, 5 cases incl. parametrisation) now pass without markers.
 
 ```
 FAST_HASH=1 .venv/bin/pytest tests/team/unit --cov --cov-report=json:reports/tmp/coverage.json --cov-report=html:reports/coverage
@@ -119,3 +119,5 @@ MC/DC: is_hod → 1 vs 3; department → 1 vs 2.
 
 ## 5. Defects found by the unit suite (xfail strict)
 F3 (UT69), F4 (UT58, UT59), F5 (UT121), F6 (UT105), F7 (UT70), F13 (UT63), F14 (UT97), F15 (UT95b).
+
+**Fixed and verified 28 Nov:** F13 (#15) and F3 + F4 (#16) — markers removed in the PR's first commit (CI red), fix in the second (CI green); see doc 14 §3. Still open (markers remain): F5, F6, F7, F14, F15.

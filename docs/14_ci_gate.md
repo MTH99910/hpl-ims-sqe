@@ -28,16 +28,31 @@ Workflow: `.github/workflows/ci.yml` — runs on **every pull request to `main`*
 
 ## 3. Required pull requests
 
+Branch protection on `main` (enabled 28 Nov, before the PRs were opened): all six jobs above are **required status checks**, `enforce_admins` = true (the owner cannot bypass), no force-push, no deletion. Export: `reports/ci/branch-protection-main.json`. From then on every change — including documentation — reaches `main` only through a pull request.
+
+Note on the red runs: one failing test makes more than one job red, because `mutation` first runs the unmutated suite (`cosmic-ray baseline`) and `sonarqube` runs the unit suite for its coverage report. The failing *tests* are the intended ones (listed below, from the job logs).
+
 ### 3.1 Documented fix through a pull request (fails before, passes after) — F13 (#1)
-* Branch `fix/f13-issue-saves-default-quantity`, two commits:
-  1. `test(F13): expect the pre-filled quantity to be issued (remove xfail markers)` — CI **red**: `unit` fails on `test_UT63_default_quantity_issue_deducts_stock`, `e2e` fails on UC-03 main/A1.
-  2. `fix(F13): save every issue line so the pre-filled quantity deducts stock` — CI **green**.
-* PR link, failing run link and passing run link: **_to be filled in when the PR is opened (waiting for Member B's commits so that only the intended job fails)_**.
+PR **[#15](https://github.com/MTH99910/hpl-ims-sqe/pull/15)**, merged as `afd3622`. Commits:
+1. `a781d34 test(F13): …remove xfail markers` — run [https://github.com/MTH99910/hpl-ims-sqe/actions/runs/46162614162](https://github.com/MTH99910/hpl-ims-sqe/actions/runs/46162614162) **red**. Failing tests: `test_UT63_default_quantity_issue_deducts_stock` (assert 0 == 4), `test_API_X4_issue_with_prefilled_defaults_deducts_stock` (stock 10, expected 6), UC-03 main and A1.
+2. `9a9c8d5 fix(F13): save every issue line…` — run 46162889847 still **red**, in `e2e` only: with the defect gone, two latent problems in the UC-03 spec appeared (A1: ambiguous link locator, hidden while the test was an expected failure; E2: the expected number of outward transactions had been taken from the defective behaviour — 1 instead of 2). This is the gate working as intended.
+3. `f3c6ea6 test(UC-03): correct two E2E assertions hidden or shaped by F13` — run 46163957276 **green**; after merging `main` (F3/F4 fix) into the branch, run [https://github.com/MTH99910/hpl-ims-sqe/actions/runs/46164039455](https://github.com/MTH99910/hpl-ims-sqe/actions/runs/46164039455) **green** on all six jobs → merged.
+
+Lesson (added to the test plan rules): an assertion must come from the specification, not from observing the system — UC-03 E2 passed on the defective baseline for the wrong reason.
+Evidence: `reports/screenshots/github-run-f13-red.png`, `github-run-f13-green.png`, `github-pr15-commits.png`, `github-pr15-merged.png`.
 
 ### 3.2 Pull request blocked by the pipeline
-* Branch `demo/blocked-br1-boundary-regression`: changes `qty_issued > qty_requested` to `>=` in `clean_quantity_issued` (looks like a tidy-up, breaks BR-1 at the upper boundary).
-* Locally exactly **one** unit test fails — the 3-point BVA case `test_UT31_upper_bound_requested[4-True]` (issue exactly the requested amount). Mutation and API jobs are expected to fail as well.
-* Branch protection on `main` requires all jobs → merge button blocked. PR link + run link + screenshot: **_to be filled in_**.
+PR **[#17](https://github.com/MTH99910/hpl-ims-sqe/pull/17)** — branch `demo/blocked-br1-boundary-regression`: changes `qty_issued > qty_requested` to `>=` in `clean_quantity_issued` (looks like a tidy-up, breaks BR-1 at the upper boundary).
+* Locally exactly **one** unit test fails — the 3-point BVA case `test_UT31_upper_bound_requested[4-True]` (issue exactly the requested amount).
+* CI run [https://github.com/MTH99910/hpl-ims-sqe/actions/runs/46162622358](https://github.com/MTH99910/hpl-ims-sqe/actions/runs/46162622358): `unit`, `api`, `e2e`, `mutation`, `sonarqube` **red** (the full-quantity issue is the normal path, so the API and E2E issue tests fail too); `deploy` skipped.
+* GitHub reports the PR as `mergeStateStatus = BLOCKED` (`reports/ci/pr17-merge-state.json`); the PR stays open and is not merged.
+Evidence: `reports/screenshots/github-run-blocked-red.png`, `github-pr17-checks.png`, `github-pr17-blocked.png`.
 
 ### 3.3 Second fix PR — F3 (#2) + F4 (#3)
-`fix/f3-f4-role-checks`: commit 1 removes the F3/F4 markers (4 unit tests fail locally), commit 2 adds `AdminRequiredMixin` to `IssueItemsView` and stops giving Admins an unfiltered approval queryset. After the fix the access matrix is 8/8 as expected (`reports/security/after-fix/`). Links: **_to be filled in_**.
+PR **[#16](https://github.com/MTH99910/hpl-ims-sqe/pull/16)**, merged as `31a9c91`.
+1. `44cb56c test(F3,F4): …remove xfail markers` — run [https://github.com/MTH99910/hpl-ims-sqe/actions/runs/46162619107](https://github.com/MTH99910/hpl-ims-sqe/actions/runs/46162619107) **red**: UT58, UT59, UT69; API DT-1 R7, DT-4 ×3 (hod_it, user_it, superadmin), M8, ST issued→authorized; access matrix SEC-03/05/06/08.
+2. `6b70be4 fix(F3,F4): enforce role checks on the server` — `AdminRequiredMixin` on `IssueItemsView`, empty approval queryset for Admins — run [https://github.com/MTH99910/hpl-ims-sqe/actions/runs/46162894262](https://github.com/MTH99910/hpl-ims-sqe/actions/runs/46162894262) **green** on all six jobs → merged. Access matrix 8/8 as expected (`reports/security/after-fix/`); API status-code coverage 25/25 (+3 blocked) → 27/27 (+1 blocked: F14).
+Evidence: `reports/screenshots/github-run-f3f4-red.png`, `github-run-f3f4-green.png`, `github-pr16-commits.png`, `github-pr16-merged.png`.
+
+### 3.4 State of `main` after both merges
+`afd3622`: unit 232 passed + 5 expected-fail; API 186 passed + 30 expected-fail; integration 2 + 1; feasible coverage 100 %; all jobs green. Issues #1, #2, #3 closed, labelled `status:verified`, with the verifying PR and run linked. Overview: `reports/screenshots/github-actions-runs.png`, `github-issues.png`.

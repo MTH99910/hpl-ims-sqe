@@ -1,5 +1,5 @@
 // Evidence screenshots of tools that have no automated test report of their own.
-//   cd tests/team/e2e && node tools/screenshots.mjs sonar|github [prUrls...]
+//   cd tests/team/e2e && node tools/screenshots.mjs sonar|github [name=url ...]
 import { chromium } from '@playwright/test';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -30,6 +30,9 @@ if (what === 'sonar') {
 } else {
   await shot('github-issues.png', 'https://github.com/MTH99910/hpl-ims-sqe/issues?q=is%3Aissue');
   await shot('github-actions-runs.png', 'https://github.com/MTH99910/hpl-ims-sqe/actions');
-  for (const [i, u] of process.argv.slice(3).entries()) await shot(`github-extra-${i + 1}.png`, u);
+  for (const arg of process.argv.slice(3)) {           // extra pages: name=url (e.g. pr17-blocked=https://...)
+    const [name, ...rest] = arg.split('=');
+    await shot(`github-${name}.png`, rest.join('='));
+  }
 }
 await browser.close();
