@@ -36,7 +36,6 @@ const CHECKS: Check[] = [
 test.describe('Access matrix (HOD vs Admin)', () => {
   for (const c of CHECKS) {
     test(`${c.id} ${c.role}: ${c.action} -> expected ${c.expected}`, async ({ page }, info) => {
-      if (c.defect) test.fail(true, `${c.defect}: access is granted although the role must be denied`);
       const req = dbState(c.purpose);
       if (c.role !== 'anonymous') await login(page, c.role);
       const resp = await page.goto(c.url(req.pk));
@@ -56,7 +55,6 @@ test.describe('Access matrix (HOD vs Admin)', () => {
   }
 
   test('SEC-08 hod_it actually issues stock through the unprotected view (impact of F3)', async ({ page }) => {
-    test.fail(true, 'F3: an HOD can complete an issue');
     const before = dbState(SEED.authorized);
     await login(page, 'hod_it');
     await page.goto(`/requisition/${before.pk}/issue/`);

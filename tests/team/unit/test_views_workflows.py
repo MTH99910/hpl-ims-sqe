@@ -104,13 +104,9 @@ class TestWF1HODApproval:
         assert c.post(self.url.format(pending.pk), {"action": "authorized", "status": "pending_hod"}).status_code == 404
         assert Notification.objects.count() == before
 
-    @pytest.mark.defect
-    @pytest.mark.xfail(strict=True, reason="F4: Admin can use the HOD approval view (separation of duties)")
     def test_UT58_admin_cannot_approve(self, client_for, pending):
         assert client_for("admin").get(self.url.format(pending.pk)).status_code in (403, 404)
 
-    @pytest.mark.defect
-    @pytest.mark.xfail(strict=True, reason="F4: Admin can move an ISSUED requisition back to authorized")
     def test_UT59_issued_requisition_cannot_be_reauthorized(self, client_for, users, make_req):
         req = make_req(users["user_it"], status="issued")
         client_for("admin").post(self.url.format(req.pk), {"action": "authorized", "status": "issued"})
@@ -208,8 +204,6 @@ class TestWF2Issue:
         assert list(req.items.values_list("quantity_issued", flat=True)) == [0, 0]
         assert not Transaction.objects.filter(transaction_type="outward").exists()
 
-    @pytest.mark.defect
-    @pytest.mark.xfail(strict=True, reason="F3: IssueItemsView has no Admin role check")
     @pytest.mark.parametrize("who", ["hod_it", "user_it"])
     def test_UT69_non_admin_cannot_issue(self, client_for, authorized, who):
         client_for(who).post(self.url.format(authorized.pk), issue_payload(authorized, [3]))
