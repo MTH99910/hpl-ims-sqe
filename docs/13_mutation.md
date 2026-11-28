@@ -21,6 +21,9 @@ Package: `tests/team/mutation/sqe_operators` (entry point `cosmic_ray.operator_p
 |---|---|---|---|---|---|---|
 | Run 1 — baseline suite | 267 | 242 | 25 | 13 | **242 / 254 = 95.3 %** | 90.6 % |
 | Run 2 — after `test_mutation_killers.py` | 267 | 254 | 13 | 13 | **254 / 254 = 100 %** | 95.1 % |
+| CI on `main` after fix PRs #16 / #15 (28 Nov) | 267 / **268** | 254 / 255 | 13 | 13 | **100 %** both | 95.1 % / 95.1 % |
+
+The F13 fix (`for line_form in formset.forms: line_form.save()`) adds one mutation site, hence 268 mutants; it is killed by UT63 / API X4. The F3/F4 fix changed no line numbers, so `equivalent.json` stayed valid; the F13 fix shifted the lines below it by +1, updated in the same PR.
 
 Raw evidence: `reports/mutation/run1-baseline-report.txt`, `run2-after-kills-report.txt` (with diffs) and the two session databases.
 
