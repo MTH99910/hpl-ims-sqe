@@ -44,34 +44,86 @@ CHAPTERS = [
     ("weekly", "12. Monitoring"),
     ("10_completion_report.md", "13. Test completion report and release decision"),
     ("19_ai_use_record.md", "14. AI-use record"),
-    ("tool_versions.md", "Appendix A — tool versions"),
-    ("evidence", "Appendix B — evidence links"),
+    ("tool_versions.md", "Appendix A: tool versions"),
+    ("evidence", "Appendix B: evidence links"),
 ]
 FIGS = {"06_risk_register.md": ["risk_matrix.png"],
         "09_rca.md": ["fishbone_F13.png", "fishbone_F3.png", "pareto.png"]}
+FIG_CAPTIONS = {"risk_matrix.png": "Risk matrix: likelihood × impact (5 × 5) with the product and project risks placed in their cells.",
+                "fishbone_F13.png": "Fishbone diagram for RCA-1 (F13, issuing the pre-filled quantity deducts no stock).",
+                "fishbone_F3.png": "Fishbone diagram for RCA-2 (F3, any logged-in user can issue items).",
+                "pareto.png": "Pareto of the logged defects by category (from the GitHub issue labels)."}
 CSS = """
-@page { size: A4; margin: 16mm 14mm; }
-body { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 9.5pt; line-height: 1.38; color: #111; }
-h1 { font-size: 17pt; border-bottom: 2px solid #333; padding-bottom: 4px; page-break-before: always; }
-h1.first { page-break-before: avoid; }
-h2 { font-size: 13pt; margin-top: 16px; } h3 { font-size: 11pt; }
-table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; font-size: 8.3pt; page-break-inside: auto; }
-th, td { border: 1px solid #999; padding: 3px 5px; vertical-align: top; } th { background: #eee; }
+@page { size: Letter; margin: 78pt 66pt 78pt 78pt; }
+body { font-family: 'Times New Roman', 'Liberation Serif', Tinos, Times, serif; font-size: 11pt; line-height: 1.23; color: #000; margin: 0; }
+p { margin: 0 0 6pt; overflow-wrap: break-word; }
+a { color: inherit; text-decoration: none; }
+code { font-family: inherit; font-size: inherit; background: none; padding: 0; }
+pre { font-family: 'Liberation Mono', 'Courier New', monospace; font-size: 8.5pt; line-height: 1.2; white-space: pre-wrap;
+      margin: 2pt 0 8pt 18pt; background: none; padding: 0; }
+pre code { font-family: inherit; font-size: inherit; }
+ul, ol { margin: 0 0 7pt; padding-left: 22pt; } li { margin: 0 0 2pt; }
+/* title block (cover) */
+.cover h1 { font-size: 16pt; font-weight: bold; text-align: center; line-height: 1.2; margin: 0 40pt 3pt; border: none; }
+.cover p.subtitle { text-align: center; font-size: 11pt; margin: 0 0 6pt; }
+/* numbered section headings, then sub-headings */
+h1.section { font-size: 13pt; font-weight: bold; margin: 10pt 0 4pt; page-break-after: avoid; }
+h1.appendix { page-break-before: always; margin-top: 0; }
+h1 { font-size: 11pt; font-weight: bold; margin: 8pt 0 3pt; page-break-after: avoid; }
+h2 { font-size: 11pt; font-weight: bold; margin: 7pt 0 3pt; page-break-after: avoid; }
+h3, h4 { font-size: 11pt; font-weight: bold; font-style: italic; margin: 6pt 0 3pt; page-break-after: avoid; }
+/* tables: thin black grid, bold header row without shading */
+table { border-collapse: collapse; width: 100%; margin: 2pt 0 8pt; font-size: 9.5pt; line-height: 1.17; page-break-inside: auto; }
+th, td { border: 0.75pt solid #000; padding: 2pt 3pt 3pt; vertical-align: top; text-align: left; overflow-wrap: break-word; }
+th { font-weight: bold; background: none; }
 tr { page-break-inside: avoid; }
-code { font-size: 8.3pt; background: #f3f3f3; padding: 0 2px; } pre { background: #f6f6f6; padding: 6px; font-size: 8pt; white-space: pre-wrap; }
-img { max-width: 100%; margin: 6px 0; } p.part { page-break-before: always; } p.part + h1 { page-break-before: avoid; } .part { font-size: 10pt; color: #555; text-transform: uppercase; letter-spacing: 1px; margin-top: 0; }
+table.dense th, table.dense td { padding: 2pt 1.5pt 3pt; }
+/* figures with a bold caption label */
+figure { margin: 6pt 0 10pt; page-break-inside: avoid; }
+figcaption { font-size: 11pt; margin: 0 0 3pt; }
+figcaption b { font-weight: bold; }
+img { max-width: 100%; display: block; }
 """
 
 
+LONG_TOKEN = re.compile(r"[^\s<>]{12,}")
+
+
+def soft_breaks(html):
+    """Let long unbroken tokens (paths, test-id lists, selectors, URLs) wrap after / _ . ; - = & ? , : and at camelCase joins,
+    so wide tables fit the page without shrinking it; ordinary words are never split."""
+    def plain(t):
+        t = re.sub(r"([/_.;=&?,:-])(?=[^\s])", "\\1\u200b", t)
+        return re.sub(r"(?<=[a-z])(?=[A-Z][a-z])", "\u200b", t)          # camelCase joins
+
+    def tokens(m):
+        # HTML entities (&lt; &quot; &#8594; ...) are kept intact; only the text around them gets breaks
+        parts = re.split(r"(&#?\w+;)", m.group(0))
+        return "".join((x + "\u200b" if i < len(parts) - 1 else x) if re.fullmatch(r"&#?\w+;", x) else plain(x)
+                       for i, x in enumerate(parts))
+    out = []
+    for part in re.split(r"(<[^>]+>)", html):
+        out.append(part if part.startswith("<") else LONG_TOKEN.sub(tokens, part))
+    return "".join(out)
+
+
+def dense_tables(html):
+    """Tables with 9+ columns get narrower cell padding so they fit the text width."""
+    def mark(m):
+        head = m.group(0)
+        return head.replace("<table>", "<table class='dense'>", 1) if head.count("<th") >= 9 else head
+    return re.sub(r"<table>.*?</tr>", mark, html, flags=re.S)
+
+
 def md(text):
-    return markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists"])
+    return dense_tables(soft_breaks(markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists"])))
 
 
 def csv_table(path):
     rows = list(csv.reader(path.open()))
     head = "".join(f"<th>{h}</th>" for h in rows[0])
     body = "".join("<tr>" + "".join(f"<td>{c.replace(';', '; ')}</td>" for c in r) + "</tr>" for r in rows[1:])
-    return f"<h2>Traceability matrix</h2><table><tr>{head}</tr>{body}</table>"
+    return soft_breaks(f"<h2>Traceability matrix</h2><table><tr>{head}</tr>{body}</table>")
 
 
 def defects_table():
@@ -112,10 +164,11 @@ def main():
     ap.add_argument("--set", action="append", default=[])
     a = ap.parse_args()
     values = dict(s.split("=", 1) for s in a.set)
-    parts, first, missing = [], True, []
+    parts, first, missing, fig_no = [], True, [], 0
     for name, title in CHAPTERS:
         if title:
-            parts.append(f"<p class='part'>{title}</p>")
+            cls = "section appendix" if title.startswith("Appendix") else "section"
+            parts.append(f"<h1 class='{cls}'>{title}</h1>")
         if name == "rtm_coverage":
             p = ROOT / "reports/rtm_coverage.md"
             if p.exists():
@@ -139,9 +192,11 @@ def main():
             text = text.replace("{{" + k + "}}", v)
         html = md(text)
         if first:
-            html = html.replace("<h1>", "<h1 class='first'>", 1); first = False
+            html = f"<div class='cover'>{html}</div>"; first = False
         for fig in FIGS.get(name, []):
-            html += f"<img src='file://{D / 'figures' / fig}'>"
+            fig_no += 1
+            html += (f"<figure><figcaption><b>Figure {fig_no}.</b> {FIG_CAPTIONS[fig]}</figcaption>"
+                     f"<img src='file://{D / 'figures' / fig}'></figure>")
         parts.append(html)
     left = re.findall(r"\{\{[A-Z_]+\}\}", "".join(parts))
     if left:
@@ -152,10 +207,10 @@ def main():
     html_path.parent.mkdir(parents=True, exist_ok=True)
     html_path.write_text(f"<!doctype html><html><head><meta charset='utf-8'><style>{CSS}</style></head><body>{''.join(parts)}</body></html>")
     js = (f"const {{chromium}}=require('@playwright/test');(async()=>{{const b=await chromium.launch({{channel:'chromium'}});"
-          f"const p=await b.newPage();await p.goto('file://{html_path}');await p.pdf({{path:'{Path(a.out).resolve()}',format:'A4',"
+          f"const p=await b.newPage();await p.goto('file://{html_path}');await p.pdf({{path:'{Path(a.out).resolve()}',format:'Letter',"
           f"printBackground:true,displayHeaderFooter:true,headerTemplate:'<span></span>',footerTemplate:"
-          f"'<div style=\"font-size:7pt;width:100%;text-align:center\">SE3002 SQE - HPL IMS Requisition - page <span class=pageNumber></span>/<span class=totalPages></span></div>',"
-          f"margin:{{top:\"16mm\",bottom:\"16mm\",left:\"14mm\",right:\"14mm\"}}}});await b.close();}})();")
+          f"'<div style=\"font-family:Times New Roman,Liberation Serif,serif;font-size:9.5pt;width:100%;text-align:center;margin-bottom:22pt\"><span class=pageNumber></span></div>',"
+          f"margin:{{top:\"1.0833in\",bottom:\"1.0833in\",left:\"1.0833in\",right:\"0.9167in\"}}}});await b.close();}})();")
     subprocess.run(["node", "-e", js], cwd=ROOT / "tests/team/e2e", check=True)
     print("PDF written:", Path(a.out).resolve())
     return 0
