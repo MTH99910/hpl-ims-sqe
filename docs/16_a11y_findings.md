@@ -1,6 +1,6 @@
 # Accessibility and usability evaluation (Area 3a)
 
-**Scope:** the key screens of both workflows — HOD approval (WF1, UC-01/UC-02) and Admin issue (WF2, UC-03/UC-04) — plus the HOD dashboard, Admin dashboard and login page (scanned, not key screens). Risk addressed: **PR-7** (errors do not tell the user what to fix; forms not keyboard / screen-reader usable).
+**Scope:** the key screens of both workflows — HOD approval (WF1, UC-01/UC-02) and Admin issue (WF2, UC-03/UC-04) — the key screens of UC-05/UC-06 (requisition create and resubmit, §5) — plus the HOD dashboard, Admin dashboard and login page (scanned, not key screens). Risk addressed: **PR-7** (errors do not tell the user what to fix; forms not keyboard / screen-reader usable).
 
 ## 1. Tools and method
 
@@ -85,3 +85,21 @@ The dashboard improvements are side effects of the shared layout fix (`landmark-
 | **UX-02** error then correct | WF2 | Enter 7 for a line with 4 requested (BR-1) → alert "Cannot issue more than requested (4)." — the message names the limit; status still `authorized`. Correct to 3 → "Items issued for requisition …", status `issued`, line issued 3, stock 10 → 7. | pass |
 
 Both pass before and after the fix (they do not depend on the changed markup). The usability finding that the task tests surfaced is **F20** (A7): the server rule worked but the user could not see its message. UC-02 E2 asserts that the message is **visible**; it was an expected failure (`test.fail`) before the fix and passes as a normal test after it (`npx playwright test uc/uc02-hod-send-back.spec.ts` → 5 passed).
+
+## 5. Key screens of UC-05 and UC-06 (create and resubmit) — added 29 Nov, Member 3
+
+With six use cases there are two more key screens: **requisition create** (`/requisition/create/`, UC-05) and **resubmit** (`/requisition/<pk>/update/` of the sent-back requisition, UC-06). Both use the same template (`requisition_form.html`). They were scanned with the same tools and settings as the other screens, logged in as `user_it_1`:
+```
+cd tests/team/e2e
+A11Y_LABEL=after npx playwright test a11y -g "requisition-"
+LH_SCREENS=requisition-create,requisition-resubmit node a11y/lighthouse.mjs after
+```
+**before** = the baseline layout (`base.html`, `navbar.html`, `sidebar.html` as before PR #20, restored temporarily for the scan); **after** = `main` with PR #20. The form template itself was not changed by PR #20.
+
+| Screen | Lighthouse a11y | Best practices | SEO | axe before | axe after | Remaining after |
+|---|---|---|---|---|---|---|
+| Create (UC-05) | 84 → 88 | 100 → 100 | 90 → 100 | 7 rules / 9 nodes | 5 rules / 7 nodes | A13–A18 |
+| Resubmit (UC-06) | 84 → 88 | 100 → 100 | 90 → 100 | 7 rules / 9 nodes | 5 rules / 7 nodes | A13–A18 |
+
+The improvement comes only from the shared layout part of PR #20 (A1 `link-name`, A3 `landmark-unique`, A4 `meta-description` disappear here too). The six remaining issues are in the form template and the navbar role badge; they are recorded as residual risk for PR-7 (no second screen fix is required by the course; the fixed screen remains HOD approval). Reports: `reports/a11y/before|after/axe-requisition-*.json|png`, `lighthouse-requisition-*.html|json`, `lighthouse-summary.json`.
+
