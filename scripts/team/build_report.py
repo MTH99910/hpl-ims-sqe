@@ -58,7 +58,7 @@ table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; font-size: 8
 th, td { border: 1px solid #999; padding: 3px 5px; vertical-align: top; } th { background: #eee; }
 tr { page-break-inside: avoid; }
 code { font-size: 8.3pt; background: #f3f3f3; padding: 0 2px; } pre { background: #f6f6f6; padding: 6px; font-size: 8pt; white-space: pre-wrap; }
-img { max-width: 100%; margin: 6px 0; } .part { font-size: 10pt; color: #555; text-transform: uppercase; letter-spacing: 1px; margin-top: 0; }
+img { max-width: 100%; margin: 6px 0; } p.part { page-break-before: always; } p.part + h1 { page-break-before: avoid; } .part { font-size: 10pt; color: #555; text-transform: uppercase; letter-spacing: 1px; margin-top: 0; }
 """
 
 

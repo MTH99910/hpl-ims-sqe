@@ -13,6 +13,7 @@ Reported per day because all execution happened in this week. Planned = `docs/04
 | Defects logged | 14 GitHub Issues (#1–#14) with severity/priority/status/triage/category | ✔ |
 
 **Problems and control actions**
+
 | Problem | Effect | Control action |
 |---|---|---|
 | Host Python 3.14 too new for Django 4.2 | app would not run | installed Python 3.12 with uv, documented in setup |
@@ -31,6 +32,7 @@ Reported per day because all execution happened in this week. Planned = `docs/04
 | Member B: regeneration demo | prediction written first; local run = prediction (170 cases, 6 failing tests); `docs/12` §4 with real results | ◐ PR pending |
 
 **Problems and control actions (Member B)**
+
 | Problem | Effect | Control action |
 |---|---|---|
 | No Python 3.12, no WSL distro, no `gh` on B's Windows machine | setup different from the handover's WSL path | native Windows with uv-managed Python 3.12; pushes and PRs through GitHub Desktop / web |
@@ -46,6 +48,7 @@ Reported per day because all execution happened in this week. Planned = `docs/04
 | Reports updated with post-fix numbers | completion report, docs 11/13/14, test plan v1.2 | ✔ |
 
 **Problems and control actions**
+
 | Problem | Effect | Control action |
 |---|---|---|
 | F13 fix commit still red in `e2e` | PR could not be merged | two latent UC-03 test problems that the expected-fail marker had hidden (ambiguous locator; oracle taken from defective behaviour) — corrected in a separate commit; new test-design rules R2/R3 in the test plan |
@@ -60,6 +63,7 @@ Reported per day because all execution happened in this week. Planned = `docs/04
 | Member B: effort actuals | reconstructed from session timeline and commits (docs 05) | ✔ |
 
 **Problems and control actions (Member B)**
+
 | Problem | Effect | Control action |
 |---|---|---|
 | CI only runs on PRs/pushes to `main`, and only on the branch head | pushing the demo branch in one go would show only the second failure point | pushed the spec-only commit first, opened the PR, then pushed the regenerated data |
@@ -71,5 +75,5 @@ Reported per day because all execution happened in this week. Planned = `docs/04
 | Question | Metric | Value (26 Nov) | Reading in context |
 |---|---|---|---|
 | Q1 How defect-prone is the module? | **Defect density** = confirmed code defects / KLOC in scope | 13 / 1.406 KLOC = **9.2 defects/KLOC** (F21 is a documentation mismatch, excluded; KLOC = SonarQube ncloc of the 5 full-scope files 1 312 + 94 lines of in-scope endpoint functions) | High for such a small module, but expected: upstream had **no tests** at all, and the first full test pass always finds the backlog. 3 of the 13 are S1 and all three sit on the main path of the two workflows (F3, F4, F13) — density alone understates the risk. |
-| Q2 How completely are the requirements verified? | **Requirements coverage** = FR/BR with ≥ 1 linked test executed and passing / total (`scripts/team/rtm_check.py` on the JUnit results of all suites) | **19 / 19 = 100 %** | Coverage by *passing* tests is 100 %, but 7 requirements also have *expected-fail* tests pointing at open defects — "covered" does not mean "satisfied". |
+| Q2 How completely are the requirements verified? | **Requirements coverage** = FR/BR with ≥ 1 linked test executed and passing / total (`scripts/team/rtm_check.py` on the JUnit results of all suites) | **19 / 19 = 100 %** | Coverage by *passing* tests is 100 %, but 7 requirements (26 Nov) — **6 after the fixes** (FR-09, FR-10, FR-12, FR-14, FR-15, BR-1; `reports/rtm_coverage.md`, 29 Nov) — also have *expected-fail* tests pointing at open defects — "covered" does not mean "satisfied". |
 | Q3 How effective are the fixes? | **Reopen rate** = reopened / fixed | 26 Nov: 0 / 0 (no fix merged). **28 Nov: 0 / 3** (F13, F3, F4 fixed, none reopened). **29 Nov: 0 / 4** (+ F20, a11y PR) | Every fix was verified by the tests that had demonstrated the defect (red → green in CI), so a reopen would need a regression the gate does not catch. Small sample: 0 / 3 shows the fixes held, not that the process is reliable. |
