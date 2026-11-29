@@ -3,7 +3,7 @@
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-26 | Initial plan (scope, approach, criteria) |
-| 1.1 | 2026-11-26 | After first execution: F13 added as highest-severity defect; mutation threshold set to 95 % from measured run 1 (95.3 %); pair-group ownership |
+| 1.1 | 2026-11-26 | After first execution: F13 added as highest-severity defect; mutation threshold set to 95 % from measured run 1 (95.3 %); ownership for the group of two at that time (replaced in v1.3) |
 | 1.2 | 2026-11-28 | Test-design rules R1–R3 added (from RCA-1 and the F13 fix PR); CI runner corrected to ubuntu-24.04; schedule actuals |
 | 1.3 | 2026-11-29 | Group of three: Asad Ahmed (24I-3057) joins as Member 3; one area per member, 6 use cases, shared test management divided in three (§3) |
 
@@ -51,7 +51,7 @@ Synthetic only. `scripts/team/seed_team.py` (fixed values, no randomness) → `g
 | Day | Planned | Actual |
 |---|---|---|
 | Thu 26 Nov | setup, test basis, plan, risks, SonarQube baseline | setup, test basis, unit suite (100 %), generator + API suite, mutation (2 runs), Sonar (2 runs), E2E suite, k6 — far ahead of plan because work was automated end-to-end |
-| Fri 27 Nov | unit, API, generator, mutation, CI | Member 2: Windows setup, re-verified and committed area 2 + 3a files, executed the generated login cases, fixed the API harness (GET followed redirects), a11y fix + regeneration demo branches prepared. CI on `main` fully green for the first time (`4d30401`). |
+| Fri 27 Nov | unit, API, generator, mutation, CI | Member 2: Windows setup, re-verified and committed the area 2 + 3a files (3a = usability/a11y under the two-member split in force until 29 Nov), executed the generated login cases, fixed the API harness (GET followed redirects), a11y fix + regeneration demo branches prepared. CI on `main` fully green for the first time (`4d30401`). |
 | Sat 28 Nov | E2E, a11y, security, perf, CI gate | branch protection enabled; fix PRs #15 (F13) and #16 (F3+F4) red → green → merged; blocked PR #17; issues #1–#3 verified; GitHub evidence captured; reports updated. E2E/a11y/security/perf had already been executed on Thu. |
 | Sun 29 Nov | reports, package, submit | Member 2: a11y fix PR #20 merged (F20 verified), regeneration demo PRs #21 (closed) / #22 (open, red as predicted), docs audit PR #23. Member 1: cover, final actuals, packaging script (PR #19), final audit against the course document (PR #24), PDF + zip built from a fresh clone. Group became three members: ownership re-divided (PR #27). Member 3: UC-05/UC-06 specified and automated (12 tests), accessibility of the create/resubmit screens, F22 #28 (PR #29). Member 1: completion report updated, package rebuilt with three roll numbers. |
 

@@ -21,7 +21,7 @@ Reported per day because all execution happened in this week. Planned = `docs/04
 | Mutation run reported 0 survivors | false confidence | traced to the wrong interpreter; fixed; added `cosmic-ray baseline` to CI |
 | First k6 run 98 % failures | invalid measurement | traced to k6 cookie reset; fixed (`noCookiesReset`), re-ran all 4 runs, kept the invalid attempt with explanation |
 | CI E2E failed on ubuntu-latest (26.04) | e2e gate red | pinned runners to ubuntu-24.04 |
-| Workload carried by one machine (risk PJ-1) | Member 2's areas at risk | work split: handover package for Member 2 (areas 2 + 3a), private shared notes |
+| Workload carried by one machine (risk PJ-1) | Member 2's areas at risk | work split: handover package for Member 2 (areas 2 + 3a under the two-member split in force until 29 Nov; since 29 Nov area 3 is owned by Member 3), private shared notes |
 
 ## Fri 27 Nov
 | Planned for the day | Actual | Status |
