@@ -32,14 +32,14 @@ components:
           type: integer
           description: "Item primary key"
           x-ref-domain: {active_item: valid, inactive_item: invalid, unknown_item: invalid}
-        qty: {type: integer, minimum: 1, description: "Quantity requested"}
+        qty: {type: integer, minimum: 1, maximum: 50, description: "Quantity requested"}
         uom: {type: string, default: pcs, enum: [pcs, box, pack, ream, kg, liter, dozen, set, roll, bottle]}
         notes: {type: string, x-no-limit: true}
     RequisitionInput:
       type: object
       required: [purpose, items]
       properties:
-        purpose: {type: string, minLength: 10, x-trim: true}
+        purpose: {type: string, minLength: 15, x-trim: true}
         notes: {type: string, x-no-limit: true}
         items: {type: array, minItems: 1, items: {$ref: "#/components/schemas/LineInput"}}
     ApiOk:

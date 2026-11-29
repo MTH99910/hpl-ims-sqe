@@ -180,7 +180,7 @@
    "operation": "createRequisition",
    "path": "/requisition/api/create/",
    "technique": "EP",
-   "value": "Valid text Vali"
+   "value": "Valid text Valid tex"
   },
   {
    "class": "invalid:empty",
@@ -208,7 +208,7 @@
    "operation": "createRequisition",
    "path": "/requisition/api/create/",
    "technique": "EP",
-   "value": "  aaaaaaaaa  "
+   "value": "  aaaaaaaaaaaaaa  "
   },
   {
    "class": "invalid:not-string",
@@ -239,7 +239,7 @@
    "value": "__missing__"
   },
   {
-   "class": "minLength=10:-1",
+   "class": "minLength=15:-1",
    "content_type": "application/json",
    "context": {},
    "expected": "invalid",
@@ -250,10 +250,10 @@
    "operation": "createRequisition",
    "path": "/requisition/api/create/",
    "technique": "BVA",
-   "value": "ppppppppp"
+   "value": "pppppppppppppp"
   },
   {
-   "class": "minLength=10:+0",
+   "class": "minLength=15:+0",
    "content_type": "application/json",
    "context": {},
    "expected": "valid",
@@ -264,10 +264,10 @@
    "operation": "createRequisition",
    "path": "/requisition/api/create/",
    "technique": "BVA",
-   "value": "pppppppppp"
+   "value": "ppppppppppppppp"
   },
   {
-   "class": "minLength=10:+1",
+   "class": "minLength=15:+1",
    "content_type": "application/json",
    "context": {},
    "expected": "valid",
@@ -278,7 +278,7 @@
    "operation": "createRequisition",
    "path": "/requisition/api/create/",
    "technique": "BVA",
-   "value": "ppppppppppp"
+   "value": "pppppppppppppppp"
   },
   {
    "class": "valid:normal",
@@ -589,6 +589,48 @@
    "value": 2
   },
   {
+   "class": "maximum=50:-1",
+   "content_type": "application/json",
+   "context": {},
+   "expected": "valid",
+   "field": "items[0].qty",
+   "id": "createRequisition:items[0].qty:BVA:07",
+   "location": "body",
+   "method": "POST",
+   "operation": "createRequisition",
+   "path": "/requisition/api/create/",
+   "technique": "BVA",
+   "value": 49
+  },
+  {
+   "class": "maximum=50:+0",
+   "content_type": "application/json",
+   "context": {},
+   "expected": "valid",
+   "field": "items[0].qty",
+   "id": "createRequisition:items[0].qty:BVA:08",
+   "location": "body",
+   "method": "POST",
+   "operation": "createRequisition",
+   "path": "/requisition/api/create/",
+   "technique": "BVA",
+   "value": 50
+  },
+  {
+   "class": "maximum=50:+1",
+   "content_type": "application/json",
+   "context": {},
+   "expected": "invalid",
+   "field": "items[0].qty",
+   "id": "createRequisition:items[0].qty:BVA:09",
+   "location": "body",
+   "method": "POST",
+   "operation": "createRequisition",
+   "path": "/requisition/api/create/",
+   "technique": "BVA",
+   "value": 51
+  },
+  {
    "class": "valid:enum=pcs",
    "content_type": "application/json",
    "context": {},
@@ -796,7 +838,7 @@
    "operation": "updateRequisition",
    "path": "/requisition/{pk}/api/update/",
    "technique": "EP",
-   "value": "Valid text Vali"
+   "value": "Valid text Valid tex"
   },
   {
    "class": "invalid:empty",
@@ -824,7 +866,7 @@
    "operation": "updateRequisition",
    "path": "/requisition/{pk}/api/update/",
    "technique": "EP",
-   "value": "  aaaaaaaaa  "
+   "value": "  aaaaaaaaaaaaaa  "
   },
   {
    "class": "invalid:not-string",
@@ -855,7 +897,7 @@
    "value": "__missing__"
   },
   {
-   "class": "minLength=10:-1",
+   "class": "minLength=15:-1",
    "content_type": "application/json",
    "context": {},
    "expected": "invalid",
@@ -866,10 +908,10 @@
    "operation": "updateRequisition",
    "path": "/requisition/{pk}/api/update/",
    "technique": "BVA",
-   "value": "ppppppppp"
+   "value": "pppppppppppppp"
   },
   {
-   "class": "minLength=10:+0",
+   "class": "minLength=15:+0",
    "content_type": "application/json",
    "context": {},
    "expected": "valid",
@@ -880,10 +922,10 @@
    "operation": "updateRequisition",
    "path": "/requisition/{pk}/api/update/",
    "technique": "BVA",
-   "value": "pppppppppp"
+   "value": "ppppppppppppppp"
   },
   {
-   "class": "minLength=10:+1",
+   "class": "minLength=15:+1",
    "content_type": "application/json",
    "context": {},
    "expected": "valid",
@@ -894,7 +936,7 @@
    "operation": "updateRequisition",
    "path": "/requisition/{pk}/api/update/",
    "technique": "BVA",
-   "value": "ppppppppppp"
+   "value": "pppppppppppppppp"
   },
   {
    "class": "valid:normal",
@@ -1203,6 +1245,48 @@
    "path": "/requisition/{pk}/api/update/",
    "technique": "BVA",
    "value": 2
+  },
+  {
+   "class": "maximum=50:-1",
+   "content_type": "application/json",
+   "context": {},
+   "expected": "valid",
+   "field": "items[0].qty",
+   "id": "updateRequisition:items[0].qty:BVA:07",
+   "location": "body",
+   "method": "POST",
+   "operation": "updateRequisition",
+   "path": "/requisition/{pk}/api/update/",
+   "technique": "BVA",
+   "value": 49
+  },
+  {
+   "class": "maximum=50:+0",
+   "content_type": "application/json",
+   "context": {},
+   "expected": "valid",
+   "field": "items[0].qty",
+   "id": "updateRequisition:items[0].qty:BVA:08",
+   "location": "body",
+   "method": "POST",
+   "operation": "updateRequisition",
+   "path": "/requisition/{pk}/api/update/",
+   "technique": "BVA",
+   "value": 50
+  },
+  {
+   "class": "maximum=50:+1",
+   "content_type": "application/json",
+   "context": {},
+   "expected": "invalid",
+   "field": "items[0].qty",
+   "id": "updateRequisition:items[0].qty:BVA:09",
+   "location": "body",
+   "method": "POST",
+   "operation": "updateRequisition",
+   "path": "/requisition/{pk}/api/update/",
+   "technique": "BVA",
+   "value": 51
   },
   {
    "class": "valid:enum=pcs",
@@ -2369,6 +2453,6 @@
    "value": "__not_in_enum__"
   }
  ],
- "count": 164,
- "spec_sha256": "6c13ee4e1eff2ed6ad38694df0934dc4348d3a63cb042211a903a99b70fbcdbe"
+ "count": 170,
+ "spec_sha256": "93b0cd3c9df4c5b2c047d28ecc4b4c85df566c2de2a311e6b55e57207867fc8e"
 }

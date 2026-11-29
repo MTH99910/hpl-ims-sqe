@@ -1,6 +1,6 @@
-# Generated test data (spec sha256 6c13ee4e1eff)
+# Generated test data (spec sha256 93b0cd3c9df4)
 
-164 cases. EP = equivalence partitioning, BVA = 3-point boundary value analysis.
+170 cases. EP = equivalence partitioning, BVA = 3-point boundary value analysis.
 
 | Operation | Field | Technique | Class | Value | Expected |
 |---|---|---|---|---|---|
@@ -16,14 +16,14 @@
 | login | `password` | BVA | minLength=1:-1 | `""` | invalid |
 | login | `password` | BVA | minLength=1:+0 | `"p"` | valid |
 | login | `password` | BVA | minLength=1:+1 | `"pp"` | valid |
-| createRequisition | `purpose` | EP | valid:normal | `"Valid text Vali"` | valid |
+| createRequisition | `purpose` | EP | valid:normal | `"Valid text Valid tex"` | valid |
 | createRequisition | `purpose` | EP | invalid:empty | `""` | invalid |
-| createRequisition | `purpose` | EP | invalid:whitespace-padded-too-short | `"  aaaaaaaaa  "` | invalid |
+| createRequisition | `purpose` | EP | invalid:whitespace-padded-too-short | `"  aaaaaaaaaaaaaa  "` | invalid |
 | createRequisition | `purpose` | EP | invalid:not-string | `12345` | invalid |
 | createRequisition | `purpose` | EP | invalid:missing | `"__missing__"` | invalid |
-| createRequisition | `purpose` | BVA | minLength=10:-1 | `"ppppppppp"` | invalid |
-| createRequisition | `purpose` | BVA | minLength=10:+0 | `"pppppppppp"` | valid |
-| createRequisition | `purpose` | BVA | minLength=10:+1 | `"ppppppppppp"` | valid |
+| createRequisition | `purpose` | BVA | minLength=15:-1 | `"pppppppppppppp"` | invalid |
+| createRequisition | `purpose` | BVA | minLength=15:+0 | `"ppppppppppppppp"` | valid |
+| createRequisition | `purpose` | BVA | minLength=15:+1 | `"pppppppppppppppp"` | valid |
 | createRequisition | `notes` | EP | valid:normal | `"ok"` | valid |
 | createRequisition | `notes` | EP | valid:very-long (no documented limit) | `"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL...` | valid |
 | createRequisition | `notes` | EP | invalid:not-string | `12345` | invalid |
@@ -45,6 +45,9 @@
 | createRequisition | `items[0].qty` | BVA | minimum=1:-1 | `0` | invalid |
 | createRequisition | `items[0].qty` | BVA | minimum=1:+0 | `1` | valid |
 | createRequisition | `items[0].qty` | BVA | minimum=1:+1 | `2` | valid |
+| createRequisition | `items[0].qty` | BVA | maximum=50:-1 | `49` | valid |
+| createRequisition | `items[0].qty` | BVA | maximum=50:+0 | `50` | valid |
+| createRequisition | `items[0].qty` | BVA | maximum=50:+1 | `51` | invalid |
 | createRequisition | `items[0].uom` | EP | valid:enum=pcs | `"pcs"` | valid |
 | createRequisition | `items[0].uom` | EP | valid:enum=box | `"box"` | valid |
 | createRequisition | `items[0].uom` | EP | valid:enum=pack | `"pack"` | valid |
@@ -59,14 +62,14 @@
 | createRequisition | `items[0].notes` | EP | valid:normal | `"ok"` | valid |
 | createRequisition | `items[0].notes` | EP | valid:very-long (no documented limit) | `"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL...` | valid |
 | createRequisition | `items[0].notes` | EP | invalid:not-string | `12345` | invalid |
-| updateRequisition | `purpose` | EP | valid:normal | `"Valid text Vali"` | valid |
+| updateRequisition | `purpose` | EP | valid:normal | `"Valid text Valid tex"` | valid |
 | updateRequisition | `purpose` | EP | invalid:empty | `""` | invalid |
-| updateRequisition | `purpose` | EP | invalid:whitespace-padded-too-short | `"  aaaaaaaaa  "` | invalid |
+| updateRequisition | `purpose` | EP | invalid:whitespace-padded-too-short | `"  aaaaaaaaaaaaaa  "` | invalid |
 | updateRequisition | `purpose` | EP | invalid:not-string | `12345` | invalid |
 | updateRequisition | `purpose` | EP | invalid:missing | `"__missing__"` | invalid |
-| updateRequisition | `purpose` | BVA | minLength=10:-1 | `"ppppppppp"` | invalid |
-| updateRequisition | `purpose` | BVA | minLength=10:+0 | `"pppppppppp"` | valid |
-| updateRequisition | `purpose` | BVA | minLength=10:+1 | `"ppppppppppp"` | valid |
+| updateRequisition | `purpose` | BVA | minLength=15:-1 | `"pppppppppppppp"` | invalid |
+| updateRequisition | `purpose` | BVA | minLength=15:+0 | `"ppppppppppppppp"` | valid |
+| updateRequisition | `purpose` | BVA | minLength=15:+1 | `"pppppppppppppppp"` | valid |
 | updateRequisition | `notes` | EP | valid:normal | `"ok"` | valid |
 | updateRequisition | `notes` | EP | valid:very-long (no documented limit) | `"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL...` | valid |
 | updateRequisition | `notes` | EP | invalid:not-string | `12345` | invalid |
@@ -88,6 +91,9 @@
 | updateRequisition | `items[0].qty` | BVA | minimum=1:-1 | `0` | invalid |
 | updateRequisition | `items[0].qty` | BVA | minimum=1:+0 | `1` | valid |
 | updateRequisition | `items[0].qty` | BVA | minimum=1:+1 | `2` | valid |
+| updateRequisition | `items[0].qty` | BVA | maximum=50:-1 | `49` | valid |
+| updateRequisition | `items[0].qty` | BVA | maximum=50:+0 | `50` | valid |
+| updateRequisition | `items[0].qty` | BVA | maximum=50:+1 | `51` | invalid |
 | updateRequisition | `items[0].uom` | EP | valid:enum=pcs | `"pcs"` | valid |
 | updateRequisition | `items[0].uom` | EP | valid:enum=box | `"box"` | valid |
 | updateRequisition | `items[0].uom` | EP | valid:enum=pack | `"pack"` | valid |
