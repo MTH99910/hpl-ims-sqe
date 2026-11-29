@@ -92,9 +92,13 @@ def evidence():
         ("CI runs", "https://github.com/MTH99910/hpl-ims-sqe/actions"),
         ("Pull requests (fix PRs, blocked PR, a11y fix, regeneration demo)", "https://github.com/MTH99910/hpl-ims-sqe/pulls?q=is%3Apr"),
         ("Defects", "https://github.com/MTH99910/hpl-ims-sqe/issues"),
+        ("Fix PR F13 (fails before / passes after)", "https://github.com/MTH99910/hpl-ims-sqe/pull/15"),
+        ("Fix PR F3 + F4 (fails before / passes after)", "https://github.com/MTH99910/hpl-ims-sqe/pull/16"),
+        ("Pull request blocked by the pipeline", "https://github.com/MTH99910/hpl-ims-sqe/pull/17"),
+        ("Branch protection of main (export)", "reports/ci/branch-protection-main.json"),
     ]
     files = ["reports/playwright/index.html", "reports/coverage/index.html", "reports/api_coverage.md", "reports/rtm_coverage.md",
-             "reports/mutation/", "reports/security/", "reports/a11y/before/", "reports/a11y/after/", "reports/screenshots/",
+             "reports/mutation/", "reports/security/", "reports/security/after-fix/", "reports/ci/", "reports/a11y/before/", "reports/a11y/after/", "reports/screenshots/",
              "tests/team/perf/results/", "docs/figures/"]
     out = "".join(f"<li>{t}: <a href='{u}'>{u}</a></li>" for t, u in items)
     out += "".join(f"<li><code>{f}</code> (in the repository / zip)</li>" for f in files)
