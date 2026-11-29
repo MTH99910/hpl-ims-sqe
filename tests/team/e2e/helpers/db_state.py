@@ -3,6 +3,7 @@
 
   db_state.py reset                 copy the golden seeded DB over the E2E DB
   db_state.py state "<purpose>"     JSON snapshot of one requisition + its shared records
+  db_state.py counts                row counts (requisitions, line items, notifications, transactions)
 
 Used to assert POSTCONDITIONS directly on the persisted records after a UI flow.
 """
@@ -45,5 +46,20 @@ def state(purpose):
     }))
 
 
+def counts():
+    """Used by exception flows to show that NOTHING was persisted (no orphan rows)."""
+    import django
+    django.setup()
+    from core.models import Notification
+    from inventory.models import Transaction
+    from requisition.models import Requisition, RequisitionLineItem
+    print(json.dumps({
+        "requisitions": Requisition.objects.count(),
+        "line_items": RequisitionLineItem.objects.count(),
+        "notifications": Notification.objects.count(),
+        "transactions": Transaction.objects.count(),
+    }))
+
+
 if __name__ == "__main__":
-    reset() if sys.argv[1] == "reset" else state(sys.argv[2])
+    {"reset": lambda: reset(), "counts": lambda: counts()}.get(sys.argv[1], lambda: state(sys.argv[2]))()

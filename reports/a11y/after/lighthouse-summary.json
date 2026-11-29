@@ -18,5 +18,33 @@
     "failedAudits": [
       "heading-order"
     ]
+  },
+  {
+    "screen": "requisition-create",
+    "url": "/requisition/create/",
+    "finalUrl": "http://127.0.0.1:8031/requisition/create/",
+    "accessibility": 88,
+    "bestPractices": 100,
+    "seo": 100,
+    "failedAudits": [
+      "color-contrast",
+      "heading-order",
+      "label",
+      "select-name"
+    ]
+  },
+  {
+    "screen": "requisition-resubmit",
+    "url": "/requisition/8/update/",
+    "finalUrl": "http://127.0.0.1:8031/requisition/8/update/",
+    "accessibility": 88,
+    "bestPractices": 100,
+    "seo": 100,
+    "failedAudits": [
+      "color-contrast",
+      "heading-order",
+      "label",
+      "select-name"
+    ]
   }
 ]

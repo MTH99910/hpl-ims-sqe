@@ -24,5 +24,37 @@
       "link-name",
       "meta-description"
     ]
+  },
+  {
+    "screen": "requisition-create",
+    "url": "/requisition/create/",
+    "finalUrl": "http://127.0.0.1:8031/requisition/create/",
+    "accessibility": 84,
+    "bestPractices": 100,
+    "seo": 90,
+    "failedAudits": [
+      "color-contrast",
+      "heading-order",
+      "label",
+      "link-name",
+      "select-name",
+      "meta-description"
+    ]
+  },
+  {
+    "screen": "requisition-resubmit",
+    "url": "/requisition/8/update/",
+    "finalUrl": "http://127.0.0.1:8031/requisition/8/update/",
+    "accessibility": 84,
+    "bestPractices": 100,
+    "seo": 90,
+    "failedAudits": [
+      "color-contrast",
+      "heading-order",
+      "label",
+      "link-name",
+      "select-name",
+      "meta-description"
+    ]
   }
 ]

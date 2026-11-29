@@ -1,6 +1,6 @@
 # Accessibility and usability evaluation (Area 3a)
 
-**Scope:** the key screens of both workflows — HOD approval (WF1, UC-01/UC-02) and Admin issue (WF2, UC-03/UC-04) — plus the HOD dashboard, Admin dashboard and login page (scanned, not key screens). Risk addressed: **PR-7** (errors do not tell the user what to fix; forms not keyboard / screen-reader usable).
+**Scope:** the key screens of both workflows — HOD approval (WF1, UC-01/UC-02) and Admin issue (WF2, UC-03/UC-04) — the key screens of UC-05/UC-06 (requisition create and resubmit, §5) — plus the HOD dashboard, Admin dashboard and login page (scanned, not key screens). Risk addressed: **PR-7** (errors do not tell the user what to fix; forms not keyboard / screen-reader usable).
 
 ## 1. Tools and method
 
@@ -40,8 +40,14 @@ Severity: S2 = blocks or seriously hinders a user group; S3 = degrades the exper
 | A10 | icon-only "view" eye buttons `a[href="/requisition/<pk>/"]` | `link-name` (axe: serious) | axe | HOD dashboard (9 nodes), Admin dashboard (5 nodes) | "link" with no purpose, repeated per row | icon-only `<i class="bi bi-eye">` links without text | `aria-label="View <number>"` | S2 | residual |
 | A11 | empty KPI `<h2>` on the HOD dashboard | `empty-heading` (axe: minor) | axe | HOD dashboard (1 node) | empty heading announced | KPI `<h2>` rendered even when its value is empty | render the value or drop the heading | S4 | residual |
 | A12 | login page without `<main>` / `<h1>`, content outside landmarks | `landmark-one-main`, `page-has-heading-one`, `region` (axe: moderate) | axe | login | no landmark / heading to jump to | login uses `base.html`'s `auth_content` block, which has no `<main>` and no `<h1>` | wrap in `<main>`, title as `<h1>` | S4 | residual |
+| A13 | role badge `span.badge.bg-info` ("Initiator") in the top navbar | `color-contrast` (axe: serious; 1.95 : 1, needs 4.5 : 1) | axe + Lighthouse | create, resubmit (UC-05/UC-06; every initiator screen) | low-vision users cannot read their own role | white text on Bootstrap's light `bg-info` cyan for the initiator role in `navbar.html` | `text-dark` on the badge, or a darker background | S3 | residual |
+| A14 | read-only *Initiator* and *Department* inputs | `label` (axe: critical, 2 nodes) | axe + Lighthouse | create, resubmit | screen readers announce two unnamed text fields | `<label>` elements without `for`, inputs without `id` in `requisition_form.html` | `id` on the input + `for` on the label | S3 | residual |
+| A15 | quantity input of every item row `#id_items-N-quantity_requested` | `label` (axe: critical, 1 node per row) | axe + Lighthouse | create, resubmit | the main task field has no name; with several rows the user cannot tell which item a quantity belongs to | rows are built by JavaScript in table cells; only the column header says "Qty Requested" | `aria-label="Quantity for <item code>"` set when the row is built / the item is chosen | S2 | residual |
+| A16 | unit-of-measure select of every row `#id_items-N-uom` | `select-name` (axe: critical, 1 node per row) | axe + Lighthouse | create, resubmit | unnamed combo box | same as A15 | `aria-label="Unit for <item code>"` | S3 | residual |
+| A17 | empty header cell of the row-actions column | `empty-table-header` (axe: minor) | axe | create, resubmit | the delete-button column is announced without a name | `<th style="width: 8%;"></th>` | visually hidden text "Actions" | S4 | residual |
+| A18 | card title "Basic Information" `<h5>` after the page `<h1>` | `heading-order` (axe: moderate) | axe + Lighthouse | create, resubmit | as A2 | same cause as A2, in `requisition_form.html` | `<h2 class="h5">`, as done on the HOD approval screen | S3 | residual |
 
-Prioritisation: A7 and A1 first (S2, on the workflow's key screen), then the structural fixes on the same screen (A2, A3, A5, A6) because they share the same templates. A8–A12 are outside the fixed screen or need a design change (colours); they are recorded as residual risk for PR-7 in `docs/10_completion_report.md`.
+Prioritisation: A7 and A1 first (S2, on the workflow's key screen), then the structural fixes on the same screen (A2, A3, A5, A6) because they share the same templates. A8–A12 are outside the fixed screen or need a design change (colours); they are recorded as residual risk for PR-7 in `docs/10_completion_report.md`. A13–A18 were found on the two key screens added with UC-05/UC-06 (§5); A15 comes first among them because it is the field the initiator's task depends on.
 
 ## 3. Fix and before/after (PR #20 `fix/a11y-hod-approval-screen`, fixes F20 #13, merged 29 Nov with all CI jobs green)
 
@@ -79,3 +85,21 @@ The dashboard improvements are side effects of the shared layout fix (`landmark-
 | **UX-02** error then correct | WF2 | Enter 7 for a line with 4 requested (BR-1) → alert "Cannot issue more than requested (4)." — the message names the limit; status still `authorized`. Correct to 3 → "Items issued for requisition …", status `issued`, line issued 3, stock 10 → 7. | pass |
 
 Both pass before and after the fix (they do not depend on the changed markup). The usability finding that the task tests surfaced is **F20** (A7): the server rule worked but the user could not see its message. UC-02 E2 asserts that the message is **visible**; it was an expected failure (`test.fail`) before the fix and passes as a normal test after it (`npx playwright test uc/uc02-hod-send-back.spec.ts` → 5 passed).
+
+## 5. Key screens of UC-05 and UC-06 (create and resubmit) — added 29 Nov, Member 3
+
+With six use cases there are two more key screens: **requisition create** (`/requisition/create/`, UC-05) and **resubmit** (`/requisition/<pk>/update/` of the sent-back requisition, UC-06). Both use the same template (`requisition_form.html`). They were scanned with the same tools and settings as the other screens, logged in as `user_it_1`:
+```
+cd tests/team/e2e
+A11Y_LABEL=after npx playwright test a11y -g "requisition-"
+LH_SCREENS=requisition-create,requisition-resubmit node a11y/lighthouse.mjs after
+```
+**before** = the baseline layout (`base.html`, `navbar.html`, `sidebar.html` as before PR #20, restored temporarily for the scan); **after** = `main` with PR #20. The form template itself was not changed by PR #20.
+
+| Screen | Lighthouse a11y | Best practices | SEO | axe before | axe after | Remaining after |
+|---|---|---|---|---|---|---|
+| Create (UC-05) | 84 → 88 | 100 → 100 | 90 → 100 | 7 rules / 9 nodes | 5 rules / 7 nodes | A13–A18 |
+| Resubmit (UC-06) | 84 → 88 | 100 → 100 | 90 → 100 | 7 rules / 9 nodes | 5 rules / 7 nodes | A13–A18 |
+
+The improvement comes only from the shared layout part of PR #20 (A1 `link-name`, A3 `landmark-unique`, A4 `meta-description` disappear here too). The six remaining issues are in the form template and the navbar role badge; they are recorded as residual risk for PR-7 (no second screen fix is required by the course; the fixed screen remains HOD approval). Reports: `reports/a11y/before|after/axe-requisition-*.json|png`, `lighthouse-requisition-*.html|json`, `lighthouse-summary.json`.
+

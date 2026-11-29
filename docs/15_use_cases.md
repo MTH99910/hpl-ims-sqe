@@ -106,5 +106,64 @@ Seeded starting data: `scripts/team/seed_team.py` (reset before every test). Pas
 
 ---
 
+## UC-05 — Initiator creates a requisition  (owner: Member 3)
+**Actor:** Initiator (`user_it_1`, IT department) · **Requirements:** FR-14 (FR-01 for the HOD's queue) · **Rules:** BR-1 (create boundaries: purpose ≥ 10 characters after trimming, ≥ 1 item, quantity ≥ 1), BR-3 (a new requisition starts in `pending_hod`)
+**Preconditions:** initiator logged in; active items exist (ST001 stock 10, HK002 stock 50); ST099 is inactive.
+**Trigger:** the initiator clicks **New Requisition**.
+
+**Main flow**
+1. The *Create Requisition* screen opens with one empty item row.
+2. The initiator types the purpose ("UC-05 pens for the new IT lab").
+3. In the item row the initiator clicks the search button, searches "ST001" and clicks **Select**; the quantity is set to 1 and limited to the available stock.
+4. The initiator changes the quantity to 2 and clicks **Submit for Approval**.
+5. The system shows "Requisition REQ-… created successfully!" and returns to the initiator dashboard, where the new requisition is listed.
+
+**Alternative flows**
+* **A1 – Several items:** at step 3 the initiator also clicks **Add Another Item** and selects HK002 with quantity 5 → one requisition with two lines.
+* **A2 – Remove a row before submitting:** the initiator adds ST001 and HK002, then deletes the ST001 row with its delete button and confirms → only the HK002 line is saved.
+* **A3 – Purpose exactly at the limit:** a purpose of exactly 10 characters is accepted (boundary value "at").
+
+**Exception flows**
+* **E1 – Purpose too short:** a purpose of 9 characters → "Purpose must be at least 10 characters."; the screen stays on the form and nothing is saved. The same body sent directly to `POST /requisition/api/create/` is refused by the server with **400** "Purpose must be at least 10 characters", so the rule does not depend on the browser check.
+* **E2 – Quantity 0:** the browser blocks the submit with its own message "Value must be greater than or equal to 1." (field minimum 1); nothing is saved. Sent directly to the API, quantity 0 is refused with **400** "Item 1: Quantity must be at least 1".
+
+**Postconditions** — success: one requisition owned by the initiator in `pending_hod` with exactly the entered lines; the department's HOD is notified (`requisition_created`) and sees it in the pending queue; **no stock movement** (ST001 stays 10, no outward transaction). Failure: no requisition, no line item, no notification.
+
+**Notes:** an inactive item (ST099) is not offered by the item search ("No items found"). Defects that touch this screen but not these flows: F6 #5 (unknown item id through the API → 500 and an orphan requisition) and F17 #9 (inactive item accepted by the API), both tested at API level.
+
+**Automation:** `uc05-initiator-create.spec.ts` — `UC-05 main`, `A1`, `A2`, `A3`, `E1`, `E2`.
+
+---
+
+## UC-06 — Initiator revises a sent-back requisition and resubmits it  (owner: Member 3)
+**Actor:** Initiator (`user_it_1`) · **Requirements:** FR-15 (FR-05 for how the requisition reached `sent_back`) · **Rules:** BR-3 (`sent_back → pending_hod`; an authorized requisition cannot be modified), BR-1 (same create boundaries)
+**Preconditions:** the initiator's requisition "Single pen request for review" is `sent_back` (ST001 × 1, HOD comment "Add cost centre"); initiator logged in.
+**Trigger:** the initiator clicks **Resubmit** on the dashboard.
+
+**Main flow**
+1. The *Resubmit Requisition* screen opens, showing the HOD's comment ("HOD Comments for Revision: Add cost centre") and the current purpose and lines.
+2. The initiator adds the cost centre to the purpose and changes the ST001 quantity from 1 to 2.
+3. The initiator clicks **Resubmit for Approval**.
+4. The system shows "Requisition REQ-… has been resubmitted for HOD approval." and returns to the initiator dashboard.
+
+**Alternative flows**
+* **A1 – Change only the quantity:** the purpose stays as it was; the quantity becomes 3.
+* **A2 – Add an item while revising:** the initiator clicks **Add Another Item**, selects HK002 with quantity 4 and resubmits → the requisition now has two lines.
+
+**Exception flows**
+* **E1 – Requisition that is no longer editable:** the initiator opens the update URL of the authorized requisition "Pens for IT helpdesk counter", changes the purpose and submits → "This requisition cannot be modified"; status stays `authorized` and nothing changes. (The detail page offers no Edit button for it; the screen is reachable only by URL.)
+* **E2 – Purpose too short on resubmit:** a purpose of 9 characters → "Purpose must be at least 10 characters."; the requisition stays `sent_back` with the HOD's comment; the API refuses the same body with **400**.
+* **E3 – Another initiator's requisition:** `user_hr_1` opens the update URL of the IT requisition → *404 Not Found*; nothing changes.
+
+**Postconditions** — success: the **same** requisition (same number) is back in `pending_hod`; the send-back comment, send-back time, HOD approver and HOD action date are cleared; the new purpose and lines are saved; the HOD is notified again (`requisition_created`). Failure: status, comment and lines unchanged; no notification.
+
+**Notes:** in E1 the update screen of a non-editable requisition opens normally and, after the refusal, the button label changes from "Submit for Approval" to "Resubmit for Approval". The server rule holds; the screen should not be offered at all — logged as **F22 (#28)**, S4, triaged *defer* (risk PR-7).
+
+**Automation:** `uc06-initiator-resubmit.spec.ts` — `UC-06 main`, `A1`, `A2`, `E1`, `E2`, `E3`.
+
+---
+
 ## Results (Playwright, Chromium 136)
 All 20 use-case flows + 2 usability tasks ran: **22 passed**. On the baseline this included 3 expected failures (F13 ×2, F20 — Playwright counts an expected failure that does fail as a pass); after #15 (F13) and the a11y PR (F20) there are **no expected failures** left (29 Nov, rebased branch: full E2E 35 passed). Report: `reports/playwright/index.html`.
+
+**UC-05 / UC-06 (added 29 Nov, Member 3):** 12 more flows, one test each — UC-05 6 passed, UC-06 6 passed, no expected failures. With them the use cases cover **32 flows** (6 use cases); the full E2E suite (use cases, usability, access matrix, axe on 7 screens) is **49 passed** on `feature/uc05-uc06-initiator` (29 Nov). F22 (#28) was found by UC-06 E1; its test asserts the correct server outcome, so it passes while the defect (an editable form that can never be saved) stays open as residual risk.

@@ -69,11 +69,33 @@ Reported per day because all execution happened in this week. Planned = `docs/04
 | CI only runs on PRs/pushes to `main`, and only on the branch head | pushing the demo branch in one go would show only the second failure point | pushed the spec-only commit first, opened the PR, then pushed the regenerated data |
 | Effort was not stop-watched | actuals are approximate | reconstructed from timestamps, marked ± 30 %, method stated in docs 05 |
 
+## Sun 29 Nov — Member 3 (Asad Ahmed, joined the group on 29 Nov)
+The group became three members on 29 Nov. Member 3 took over area 3 and the two new use cases (`PROJECT_PLAN.md` §2); the task plan (setup, UC-05/UC-06, a11y of their screens, shared documents, PR) and its time budget were written the same day before the work started.
+
+| Planned for the day | Actual | Status |
+|---|---|---|
+| Access to both repositories, setup, baseline E2E run | project set up from `main` @ `b76904c`; existing use-case tests 20 passed, full E2E 35 passed | ✔ |
+| Check the create and resubmit screens before specifying | every planned flow driven once in Chromium, result and persisted state recorded (`reports/screenshots/uc05_uc06_exploration/`) | ✔ |
+| UC-05 / UC-06 specifications (≥ 2 alternative, ≥ 2 exception flows each) | UC-05: main + 3 alternative + 2 exception; UC-06: main + 2 alternative + 3 exception (`docs/15`) | ✔ |
+| Playwright tests, one per flow, screen + postconditions | 12 tests (`uc05-initiator-create.spec.ts`, `uc06-initiator-resubmit.spec.ts`), all passing; each "nothing saved" flow checks row counts | ✔ |
+| axe + Lighthouse on the two new key screens | before (baseline layout) and after (`main`): Lighthouse a11y 84 → 88, SEO 90 → 100; axe 7 → 5 rules; findings A13–A18 (`docs/16` §5) | ✔ |
+| Defects found | F22 (#28, S4): update form offered for a non-editable requisition | ✔ |
+| RTM, estimation actuals, AI-use rows | FR-14/FR-15 linked to the new browser tests; see `docs/05`, `docs/19` | ✔ |
+
+**Problems and control actions (Member 3)**
+
+| Problem | Effect | Control action |
+|---|---|---|
+| The group grew to three members on the deadline day | two use cases and area-3 ownership had to be added at short notice | task plan with a time budget first; specifications written from an exploratory run, so the flows match the real screens |
+| A full E2E run rewrites committed evidence (axe "before" reports, security screenshots, `golden.sqlite3`) | risk of committing changed evidence that is not Member 3's | restored with `git checkout` before every commit; only the new screens' reports were added |
+| UC-06 A2 failed although the flow worked by hand: "Add Another Item" was clicked before the page script had loaded the existing line, so the new item replaced the old one | flaky / wrong test, not an SUT defect | diagnosed from the request body the browser sent; the test now waits for the existing line before adding; UC-06 run 3× green |
+| Exception tests could pass for the wrong reason | weak evidence | negative control: the purpose rule (10 → 9) and the status rule (authorized editable) were weakened in the code; UC-05 E1 and UC-06 E1 failed as expected; code restored |
+
 ## GQM
 **Goal:** assess the release readiness of the Requisition workflows WF1/WF2 from the tester's point of view.
 
 | Question | Metric | Value (26 Nov) | Reading in context |
 |---|---|---|---|
-| Q1 How defect-prone is the module? | **Defect density** = confirmed code defects / KLOC in scope | 13 / 1.406 KLOC = **9.2 defects/KLOC** (F21 is a documentation mismatch, excluded; KLOC = SonarQube ncloc of the 5 full-scope files 1 312 + 94 lines of in-scope endpoint functions) | High for such a small module, but expected: upstream had **no tests** at all, and the first full test pass always finds the backlog. 3 of the 13 are S1 and all three sit on the main path of the two workflows (F3, F4, F13) — density alone understates the risk. |
-| Q2 How completely are the requirements verified? | **Requirements coverage** = FR/BR with ≥ 1 linked test executed and passing / total (`scripts/team/rtm_check.py` on the JUnit results of all suites) | **19 / 19 = 100 %** | Coverage by *passing* tests is 100 %, but 7 requirements (26 Nov) — **6 after the fixes** (FR-09, FR-10, FR-12, FR-14, FR-15, BR-1; `reports/rtm_coverage.md`, 29 Nov) — also have *expected-fail* tests pointing at open defects — "covered" does not mean "satisfied". |
+| Q1 How defect-prone is the module? | **Defect density** = confirmed code defects / KLOC in scope | 13 / 1.406 KLOC = **9.2 defects/KLOC** (F21 is a documentation mismatch, excluded; KLOC = SonarQube ncloc of the 5 full-scope files 1 312 + 94 lines of in-scope endpoint functions) | High for such a small module, but expected: upstream had **no tests** at all, and the first full test pass always finds the backlog. 3 of the 13 are S1 and all three sit on the main path of the two workflows (F3, F4, F13) — density alone understates the risk. **29 Nov (Member 3): 14 / 1.406 KLOC = 10.0 defects/KLOC** — +F22 (#28, S4) found by the new UC-06 tests on the WF1 entry path; a rise caused by testing more of the module, not by a change in quality. |
+| Q2 How completely are the requirements verified? | **Requirements coverage** = FR/BR with ≥ 1 linked test executed and passing / total (`scripts/team/rtm_check.py` on the JUnit results of all suites) | **19 / 19 = 100 %** | Coverage by *passing* tests is 100 %, but 7 requirements (26 Nov) — **6 after the fixes** (FR-09, FR-10, FR-12, FR-14, FR-15, BR-1; `reports/rtm_coverage.md`, 29 Nov) — also have *expected-fail* tests pointing at open defects — "covered" does not mean "satisfied". **29 Nov (Member 3): still 19 / 19**; FR-14 and FR-15 are now also verified end to end in the browser (UC-05/UC-06, 12 passing tests), not only at unit and API level. |
 | Q3 How effective are the fixes? | **Reopen rate** = reopened / fixed | 26 Nov: 0 / 0 (no fix merged). **28 Nov: 0 / 3** (F13, F3, F4 fixed, none reopened). **29 Nov: 0 / 4** (+ F20, a11y PR) | Every fix was verified by the tests that had demonstrated the defect (red → green in CI), so a reopen would need a regression the gate does not catch. Small sample: 0 / 3 shows the fixes held, not that the process is reliable. |
