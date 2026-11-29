@@ -1,4 +1,5 @@
 file,area,caption
+reports/screenshots/registration-sheet-row.png,scope,"Section B registration sheet: our group's row 21 with the three roll numbers and the upstream repository URL (header rows kept, other groups' rows cropped out)."
 reports/screenshots/sonar-baseline-dashboard.png,static analysis,"SonarQube overview of the untouched upstream baseline (549113c): 0.0 % coverage, 1.2 % duplication, 19 security issues, quality gate passed."
 reports/screenshots/sonar-baseline-issues.png,static analysis,"SonarQube issue list of the baseline: the security findings behind the C rating (any-HTTP-method endpoints, pseudo-random numbers in the seed command, DEBUG=True)."
 reports/screenshots/sonar-current-dashboard.png,static analysis,"SonarQube overview of the team repository with the unit tests imported: coverage 95.9 %, duplication unchanged."
