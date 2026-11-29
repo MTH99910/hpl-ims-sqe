@@ -30,6 +30,7 @@
 **Fixed and verified (28 Nov):** F13 (#15), F3 + F4 (#16) — issues closed, `status:verified`, red→green runs linked. F20 (#13) by Member 2's a11y PR (29 Nov) — UC-02 E2 passes as a normal test. Open (triaged *defer*): F7, F6, F14, F15, F16, F17, F18, F5, F19, F22; *won't fix*: F21.
 
 ## 4. Exit / release criteria — actual vs target
+The three **release criteria** are **EC-1, EC-2 and EC-3**; EC-4 and EC-5 are additional exit criteria.
 | Criterion | Target | Actual 26 Nov (before fixes) | Actual 28 Nov (after #15, #16) | Met? |
 |---|---|---|---|---|
 | **EC-1** open S1/S2 defects in access control and stock integrity (PR-1, PR-2, PR-3) | 0 | 4 (F3, F4, F13 S1; F7 S2) | **1** (F7 S2 — two lines of the same item can drive stock negative) | **No** |
@@ -54,7 +55,7 @@
 
 ## 6. Recommendation: **HOLD**
 Release criterion EC-1 is not met even after the three S1 fixes: **F7** can still make stock negative (stock integrity is the purpose of WF2), and the deployment configuration (PR-8) is not production-safe. EC-2 and EC-3 are met.
-**Conditions for release:** (1) ~~merge the F13 and F3+F4 fixes~~ — **done 28 Nov** (#15, #16; green CI, issues verified); (2) fix F7 (aggregate the issued quantity per item and lock the item rows during the issue); (3) production settings (DEBUG off, secret from environment, secure cookies, CSP) and upgrade to Django 5.2 LTS; (4) F6/F19 strongly recommended. After (1)–(3) all three release criteria would be met.
+**Conditions for release:** (1) ~~merge the F13 and F3+F4 fixes~~ — **done 28 Nov** (#15, #16; green CI, issues verified); (2) fix F7 (aggregate the issued quantity per item and lock the item rows during the issue); (3) production settings (DEBUG off, secret from environment, secure cookies, CSP) and upgrade to Django 5.2 LTS; (4) F6/F19 strongly recommended. After (1)–(3) all three release criteria (EC-1, EC-2, EC-3) would be met.
 
 ## 7. Effort — estimate vs actual
 See `docs/05_estimation.md` (PERT per area; final actuals of all three members: total 15.6 h against E = 54.6 h, −71 %).
