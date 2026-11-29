@@ -3,6 +3,8 @@
 // remote-debugging port; Lighthouse then audits pages in that same browser (same session cookie).
 //
 //   node a11y/lighthouse.mjs <label>        (label = before | after)   needs the E2E server on :8010
+//   LH_SCREENS=requisition-create,requisition-resubmit node a11y/lighthouse.mjs after   (only some screens;
+//   their rows replace the same screens' rows in lighthouse-summary.json, the other rows are kept)
 import { chromium } from '@playwright/test';
 import lighthouse from 'lighthouse';
 import fs from 'fs';
@@ -24,7 +26,9 @@ execFileSync(PY, [DB, 'reset'], { cwd: ROOT });
 const SCREENS = [
   { name: 'hod-approval', user: 'hod_it', url: `/requisition/${pk('Pens for new IT interns batch')}/hod-approval/` },   // UC-01, UC-02
   { name: 'issue-items', user: 'admin', url: `/requisition/${pk('Pens for IT helpdesk counter')}/issue/` },            // UC-03, UC-04
-];
+  { name: 'requisition-create', user: 'user_it_1', url: '/requisition/create/' },                                     // UC-05
+  { name: 'requisition-resubmit', user: 'user_it_1', url: `/requisition/${pk('Single pen request for review')}/update/` }, // UC-06
+].filter(s => !process.env.LH_SCREENS || process.env.LH_SCREENS.split(',').includes(s.name));
 
 fs.mkdirSync(OUT, { recursive: true });
 const summary = [];
@@ -59,4 +63,7 @@ for (const s of SCREENS) {
   console.log(JSON.stringify(row));
   await browser.close();
 }
-fs.writeFileSync(path.join(OUT, 'lighthouse-summary.json'), JSON.stringify(summary, null, 2));
+const summaryFile = path.join(OUT, 'lighthouse-summary.json');
+const kept = fs.existsSync(summaryFile)
+  ? JSON.parse(fs.readFileSync(summaryFile, 'utf8')).filter(r => !summary.some(n => n.screen === r.screen)) : [];
+fs.writeFileSync(summaryFile, JSON.stringify([...kept, ...summary], null, 2));
