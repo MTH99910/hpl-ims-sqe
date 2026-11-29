@@ -40,6 +40,17 @@ Results of the automated checks (`reports/security/access_matrix.json`, screensh
 
 8 access decisions across HOD and Admin (plus initiator/anonymous); 4 as expected, 4 violations. The violations are encoded with `test.fail` so the suite stays green while the defect is open and turns red once it is fixed (marker removed in the fix PR).
 
+**After the fix (PR #16, merged 28 Nov — `reports/security/after-fix/access_matrix.json`, screenshots `reports/security/after-fix/SEC-0x.png`):**
+
+| Check | Role | Action | Expected | Observed after fix | Verdict |
+|---|---|---|---|---|---|
+| SEC-03 | hod_it | open Issue Items screen | deny | deny (**403**) | ✔ |
+| SEC-05 | admin | open HOD approval screen | deny | deny (**404** — empty queryset for Admins) | ✔ |
+| SEC-06 | user_it_1 | open Issue Items screen | deny | deny (**403**) | ✔ |
+| SEC-08 | hod_it | submit an issue of 3 units | deny | deny — DB: status `authorized`, issuer null, stock 10 (unchanged) | ✔ |
+
+SEC-01, 02, 04, 07 unchanged (✔). **8/8 as expected.** The `test.fail` markers were removed in the PR's first commit (CI red on SEC-03/05/06/08), the fix made it green; the access-matrix spec now runs as a normal regression test in every PR.
+
 ## 3. OWASP ZAP 2.16.1 — passive scan during both workflows
 `scripts/team/zap_passive.sh`: ZAP daemon as proxy, Playwright (UC-01, UC-03, UC-04 and the access matrix — 23 tests passed) sent **361 messages** through it; Chromium's loopback bypass was disabled (`--proxy-bypass-list=<-loopback>`). Only passive rules ran. Reports: `reports/security/zap/zap-report.html`, `zap-alerts.json`.
 

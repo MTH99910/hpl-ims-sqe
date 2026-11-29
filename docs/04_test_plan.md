@@ -45,7 +45,7 @@ Synthetic only. `scripts/team/seed_team.py` (fixed values, no randomness) → `g
 | Thu 26 Nov | setup, test basis, plan, risks, SonarQube baseline | setup, test basis, unit suite (100 %), generator + API suite, mutation (2 runs), Sonar (2 runs), E2E suite, k6 — far ahead of plan because work was automated end-to-end |
 | Fri 27 Nov | unit, API, generator, mutation, CI | Member B: Windows setup, re-verified and committed area 2 + 3a files, executed the generated login cases, fixed the API harness (GET followed redirects), a11y fix + regeneration demo branches prepared. CI on `main` fully green for the first time (`4d30401`). |
 | Sat 28 Nov | E2E, a11y, security, perf, CI gate | branch protection enabled; fix PRs #15 (F13) and #16 (F3+F4) red → green → merged; blocked PR #17; issues #1–#3 verified; GitHub evidence captured; reports updated. E2E/a11y/security/perf had already been executed on Thu. |
-| Sun 29 Nov | reports, package, submit | *(to be filled in)* |
+| Sun 29 Nov | reports, package, submit | Member B: a11y fix PR #20 merged (F20 verified), regeneration demo PRs #21 (closed) / #22 (open, red as predicted), docs audit PR #23. Member A: cover, final actuals, packaging script (PR #19), final audit against the course document (PR #24), PDF + zip built from a fresh clone. |
 
 ## 7. Entry criteria
 * Baseline reproducible from the documented commands (`docs/02_setup.md`) — **met** (26 Nov).
