@@ -46,6 +46,7 @@ CHAPTERS = [
     ("19_ai_use_record.md", "14. AI-use record"),
     ("tool_versions.md", "Appendix A: tool versions"),
     ("evidence", "Appendix B: evidence links"),
+    ("screenshots", "Appendix C: screenshots"),
 ]
 FIGS = {"06_risk_register.md": ["risk_matrix.png"],
         "09_rca.md": ["fishbone_F13.png", "fishbone_F3.png", "pareto.png"]}
@@ -82,7 +83,9 @@ table.dense th, table.dense td { padding: 2pt 1.5pt 3pt; }
 figure { margin: 6pt 0 10pt; page-break-inside: avoid; }
 figcaption { font-size: 11pt; margin: 0 0 3pt; }
 figcaption b { font-weight: bold; }
+figcaption .path { font-size: 9.5pt; }
 img { max-width: 100%; display: block; }
+figure.shot img { max-height: 7.6in; width: auto; border: 0.5pt solid #000; box-sizing: border-box; }
 """
 
 
@@ -139,6 +142,20 @@ def defects_table():
             "<th>Status</th><th>Triage</th><th>Category</th></tr>" + "".join(rows) + "</table>")
 
 
+def screenshots():
+    """Appendix C: every committed screenshot with a 'Screenshot N (area).' caption (docs/screenshots.csv)."""
+    rows = list(csv.DictReader((D / "screenshots.csv").open()))
+    out = ["<p>Each screenshot is a committed file in the repository (path under the caption), taken from our own runs: "
+           "SonarQube on a local container, the GitHub pull requests, checks and issues of the team repository, and the "
+           "Playwright runs of the use-case exploration, the axe-core scans and the access matrix. The tests that produced "
+           "them and their plain-text results are in the same folders.</p>"]
+    for n, r in enumerate(rows, 1):
+        out.append(f"<figure class='shot'><figcaption><b>Screenshot {n} ({r['area']}).</b> {soft_breaks(r['caption'])} "
+                   f"<span class='path'>{soft_breaks(r['file'])}</span></figcaption>"
+                   f"<img src='file://{ROOT / r['file']}'></figure>")
+    return "".join(out)
+
+
 def evidence():
     items = [
         ("Repository", "https://github.com/MTH99910/hpl-ims-sqe"),
@@ -182,6 +199,8 @@ def main():
             continue
         if name == "evidence":
             parts.append(evidence()); continue
+        if name == "screenshots":
+            parts.append(screenshots()); continue
         path = D / name
         if not path.exists():
             missing.append(name); continue
