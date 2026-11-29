@@ -35,7 +35,7 @@
 | **EC-1** open S1/S2 defects in access control and stock integrity (PR-1, PR-2, PR-3) | 0 | 4 (F3, F4, F13 S1; F7 S2) | **1** (F7 S2 — two lines of the same item can drive stock negative) | **No** |
 | **EC-2** feasible coverage / mutation score | 100 % / ≥ 95 % | 100 % / 100 % | 100 % / ≥ 95 % (CI gate green on both PRs and on `main`) | **Yes** |
 | **EC-3** p95 and failures at 5 VUs | ≤ 800 ms, < 1 % | 6.18 / 6.00 ms, 0 % | unchanged (read path not touched) | **Yes** |
-| EC-4 requirements coverage | 100 % | 19 / 19 | 19 / 19 | Yes |
+| EC-4 requirements coverage | 100 % | 19 / 19 | 19 / 19 (re-measured 29 Nov with UC-05/UC-06: still 19 / 19) | Yes |
 | EC-5 serious/critical axe violations on the fixed screen | 0 | 1 serious (before) | **0** (axe after the a11y PR: 0 violations of any impact on the HOD approval screen) | **Yes** |
 
 ## 5. Residual risk per risk
@@ -47,7 +47,7 @@
 | PR-4 invalid transition | 16 High | F4 (issued → authorized) fixed; all 7 valid + 11 invalid transitions tested; **F19** cancel via GET | **Low–Medium (6)** |
 | PR-5 partial failure | 15 High | issue is atomic (REC01/REC02); **create API not atomic (F6)** | **Medium (9)** |
 | PR-6 API input crashes | 12 Medium | F5, F6, F16, F17, F18 open | **Medium (12)** — unchanged, deferred |
-| PR-7 usability / a11y | 9 Medium | F20 fixed; key screen 100; dashboards still have contrast/link-name issues | **Low–Medium (6)** |
+| PR-7 usability / a11y | 9 Medium | F20 fixed; key screen 100; dashboards still have contrast/link-name issues; create / resubmit screens 88 with unlabeled quantity/unit fields (A13–A18); F22 editable form for a non-editable requisition | **Low–Medium (6)** — no blocker on the workflows, but the initiator's form needs labels |
 | PR-8 configuration / session | 9 Medium | DEBUG on, secret in code, cookie not Secure, no CSP, CDN without SRI, Django 4.2 EOL | **Medium (9)** — must be closed before any production use |
 | PR-9 performance | 6 Low | p95 ~6 ms at 5 users | **Low (2)** for reads; writes not measured |
 | PR-10 notifications | 4 Low | asserted in API/E2E read-backs | **Low (2)** |
@@ -57,4 +57,4 @@ Release criterion EC-1 is not met even after the three S1 fixes: **F7** can stil
 **Conditions for release:** (1) ~~merge the F13 and F3+F4 fixes~~ — **done 28 Nov** (#15, #16; green CI, issues verified); (2) fix F7 (aggregate the issued quantity per item and lock the item rows during the issue); (3) production settings (DEBUG off, secret from environment, secure cookies, CSP) and upgrade to Django 5.2 LTS; (4) F6/F19 strongly recommended. After (1)–(3) all three release criteria would be met.
 
 ## 7. Effort — estimate vs actual
-See `docs/05_estimation.md` (PERT per area; final actuals of Members 1 and 2 added at the end; Member 3's hours are added when logged).
+See `docs/05_estimation.md` (PERT per area; final actuals of all three members: total 15.6 h against E = 54.6 h, −71 %).
