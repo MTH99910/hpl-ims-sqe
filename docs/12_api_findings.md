@@ -73,5 +73,6 @@ New / changed rows in `generated/cases.md` (same for `updateRequisition`):
 Failed tests — exactly the 6 predicted, each expected 400 and got 200 because the server still applies the old rules:
 `test_API_create_generated[createRequisition:purpose:EP:02]`, `[createRequisition:purpose:BVA:05]`, `[createRequisition:items[0].qty:BVA:09]`, `test_API_update_generated[updateRequisition:purpose:EP:02]`, `[updateRequisition:purpose:BVA:05]`, `[updateRequisition:items[0].qty:BVA:09]`.
 The 4 new cases at 49 and 50 pass, so the pass count stays 188 (= 181 API/integration + 7 generator self-tests before the change, + 4 new − 4 regressions). Predicted vs actual: no difference.
+Re-run on 29 Nov after rebasing the demo branch on the fixed `main` (`009cc3c`, F13/F3/F4 merged): `generator.py --check` up to date (170 cases), same command → **6 failed, 195 passed, 31 xfailed** — the same 6 tests; the base is now 195 passed + 31 xfailed because the fix PRs turned 7 expected failures into passes.
 
 What it shows: the spec is the single oracle — tightening it regenerates the data and the tests without editing any test code, and the pipeline blocks a stale data set (step 1) as well as a server that does not meet the new spec (step 4).
