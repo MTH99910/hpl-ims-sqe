@@ -26,8 +26,8 @@
 * Fix PRs were opened on Saturday after Member 2's commits, so that CI failed only for the intended tests. The F13 fix needed a third commit: removing the expected-fail markers exposed two latent E2E test problems (doc 14 §3.1) → new test-design rule R2/R3 in the test plan.
 
 ## 3. Defects
-14 logged (#1–#14): **S1 × 3** (F13 stock not deducted, F3 any user can issue, F4 Admin approves / re-authorizes), **S2 × 4** (F7, F6, F14, F19), **S3 × 6**, **S4 × 1**. Pareto: error-handling 36 %, then validation / data-integrity / access-control 14 % each → 4 categories = 79 % of defects. Root-cause analyses: F13, F3 (`docs/09_rca.md`).
-**Fixed and verified (28 Nov):** F13 (#15), F3 + F4 (#16) — issues closed, `status:verified`, red→green runs linked. F20 (#13) by Member 2's a11y PR (29 Nov) — UC-02 E2 passes as a normal test. Open (triaged *defer*): F7, F6, F14, F15, F16, F17, F18, F5, F19; *won't fix*: F21.
+15 logged (#1–#14, #28): **S1 × 3** (F13 stock not deducted, F3 any user can issue, F4 Admin approves / re-authorizes), **S2 × 4** (F7, F6, F14, F19), **S3 × 6**, **S4 × 2** (F21; F22 found by UC-06 on 29 Nov). Pareto (from the issue labels): error-handling 33 %, then access-control / data-integrity / usability / validation 13 % each → the top 4 categories = 73 %; 80 % is passed only with 5 of 7 categories (87 %) — the defects are spread more evenly than a classic 80/20 (26 Nov, 14 defects: 4 categories = 79 %). Root-cause analyses: F13, F3 (`docs/09_rca.md`).
+**Fixed and verified (28 Nov):** F13 (#15), F3 + F4 (#16) — issues closed, `status:verified`, red→green runs linked. F20 (#13) by Member 2's a11y PR (29 Nov) — UC-02 E2 passes as a normal test. Open (triaged *defer*): F7, F6, F14, F15, F16, F17, F18, F5, F19, F22; *won't fix*: F21.
 
 ## 4. Exit / release criteria — actual vs target
 | Criterion | Target | Actual 26 Nov (before fixes) | Actual 28 Nov (after #15, #16) | Met? |
