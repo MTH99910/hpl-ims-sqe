@@ -1,0 +1,355 @@
+[
+ {
+  "flow": "UC05-main",
+  "alert": "Requisition REQ-20261129-0013 created successfully!",
+  "state": {
+   "pk": 13,
+   "number": "REQ-20261129-0013",
+   "status": "pending_hod",
+   "hod_approver": null,
+   "issuer": null,
+   "rejection_reason": null,
+   "sent_back_reason": null,
+   "notes": "",
+   "lines": [
+    {
+     "code": "ST001",
+     "requested": 2,
+     "issued": 0,
+     "stock": 10
+    }
+   ],
+   "outward": [],
+   "notifications": [
+    "hod_it:requisition_created"
+   ]
+  },
+  "rowsOnHodDashboard": 1
+ },
+ {
+  "flow": "UC05-A1-two-items",
+  "alert": "Requisition REQ-20261129-0013 created successfully!",
+  "state": {
+   "pk": 13,
+   "number": "REQ-20261129-0013",
+   "status": "pending_hod",
+   "hod_approver": null,
+   "issuer": null,
+   "rejection_reason": null,
+   "sent_back_reason": null,
+   "notes": "",
+   "lines": [
+    {
+     "code": "ST001",
+     "requested": 2,
+     "issued": 0,
+     "stock": 10
+    },
+    {
+     "code": "HK002",
+     "requested": 5,
+     "issued": 0,
+     "stock": 50
+    }
+   ],
+   "outward": [],
+   "notifications": [
+    "hod_it:requisition_created"
+   ]
+  }
+ },
+ {
+  "flow": "UC05-A2-delete-row",
+  "rowsVisibleAfterDelete": 1,
+  "alert": "Requisition REQ-20261129-0013 created successfully!",
+  "state": {
+   "pk": 13,
+   "number": "REQ-20261129-0013",
+   "status": "pending_hod",
+   "hod_approver": null,
+   "issuer": null,
+   "rejection_reason": null,
+   "sent_back_reason": null,
+   "notes": "",
+   "lines": [
+    {
+     "code": "HK002",
+     "requested": 3,
+     "issued": 0,
+     "stock": 50
+    }
+   ],
+   "outward": [],
+   "notifications": [
+    "hod_it:requisition_created"
+   ]
+  }
+ },
+ {
+  "flow": "UC05-E1-purpose-9",
+  "purposeLength": 9,
+  "alert": "Purpose must be at least 10 characters.",
+  "url": "http://127.0.0.1:8031/requisition/create/",
+  "server": {
+   "status": 400,
+   "body": {
+    "success": false,
+    "error": "Purpose must be at least 10 characters"
+   }
+  },
+  "reqAndNotifCountBefore": "12 0",
+  "after": "12 0"
+ },
+ {
+  "flow": "UC05-E2-qty-0",
+  "alert": null,
+  "server": {
+   "status": 400,
+   "body": {
+    "success": false,
+    "error": "Item 1: Quantity must be at least 1"
+   }
+  },
+  "before": "12 0",
+  "after": "12 0"
+ },
+ {
+  "flow": "UC05-E3-purpose-10",
+  "purposeLength": 10,
+  "alert": "Requisition REQ-20261129-0013 created successfully!",
+  "state": {
+   "pk": 13,
+   "number": "REQ-20261129-0013",
+   "status": "pending_hod",
+   "hod_approver": null,
+   "issuer": null,
+   "rejection_reason": null,
+   "sent_back_reason": null,
+   "notes": "",
+   "lines": [
+    {
+     "code": "ST001",
+     "requested": 1,
+     "issued": 0,
+     "stock": 10
+    }
+   ],
+   "outward": [],
+   "notifications": [
+    "hod_it:requisition_created"
+   ]
+  }
+ },
+ {
+  "flow": "UC05-X-inactive-item-offered",
+  "resultsText": "No items found"
+ },
+ {
+  "flow": "UC06-main",
+  "url": "http://127.0.0.1:8031/requisition/initiator/",
+  "sentBackReasonShown": 1,
+  "alert": "Requisition REQ-20261129-0008 has been resubmitted for HOD approval.",
+  "before": {
+   "pk": 8,
+   "number": "REQ-20261129-0008",
+   "status": "sent_back",
+   "hod_approver": "hod_it",
+   "issuer": null,
+   "rejection_reason": null,
+   "sent_back_reason": "Add cost centre",
+   "notes": null,
+   "lines": [
+    {
+     "code": "ST001",
+     "requested": 1,
+     "issued": 0,
+     "stock": 10
+    }
+   ],
+   "outward": [],
+   "notifications": []
+  },
+  "after": {
+   "pk": 8,
+   "number": "REQ-20261129-0008",
+   "status": "pending_hod",
+   "hod_approver": null,
+   "issuer": null,
+   "rejection_reason": null,
+   "sent_back_reason": null,
+   "notes": "",
+   "lines": [
+    {
+     "code": "ST001",
+     "requested": 2,
+     "issued": 0,
+     "stock": 10
+    }
+   ],
+   "outward": [],
+   "notifications": [
+    "hod_it:requisition_created"
+   ]
+  }
+ },
+ {
+  "flow": "UC06-A1-qty-only",
+  "alert": "Requisition REQ-20261129-0008 has been resubmitted for HOD approval.",
+  "after": {
+   "pk": 8,
+   "number": "REQ-20261129-0008",
+   "status": "pending_hod",
+   "hod_approver": null,
+   "issuer": null,
+   "rejection_reason": null,
+   "sent_back_reason": null,
+   "notes": "",
+   "lines": [
+    {
+     "code": "ST001",
+     "requested": 3,
+     "issued": 0,
+     "stock": 10
+    }
+   ],
+   "outward": [],
+   "notifications": [
+    "hod_it:requisition_created"
+   ]
+  }
+ },
+ {
+  "flow": "UC06-A2-add-line",
+  "alert": "Requisition REQ-20261129-0008 has been resubmitted for HOD approval.",
+  "after": {
+   "pk": 8,
+   "number": "REQ-20261129-0008",
+   "status": "pending_hod",
+   "hod_approver": null,
+   "issuer": null,
+   "rejection_reason": null,
+   "sent_back_reason": null,
+   "notes": "",
+   "lines": [
+    {
+     "code": "ST001",
+     "requested": 1,
+     "issued": 0,
+     "stock": 10
+    },
+    {
+     "code": "HK002",
+     "requested": 4,
+     "issued": 0,
+     "stock": 50
+    }
+   ],
+   "outward": [],
+   "notifications": [
+    "hod_it:requisition_created"
+   ]
+  }
+ },
+ {
+  "flow": "UC06-E1-authorized-not-editable",
+  "updatePageStatus": 200,
+  "title": "Requisition REQ-20261129-0004 - HPL Inventory Management",
+  "alert": "This requisition cannot be modified",
+  "editButtonsOnDetail": 0,
+  "before": {
+   "pk": 4,
+   "number": "REQ-20261129-0004",
+   "status": "authorized",
+   "hod_approver": "hod_it",
+   "issuer": null,
+   "rejection_reason": null,
+   "sent_back_reason": null,
+   "notes": null,
+   "lines": [
+    {
+     "code": "ST001",
+     "requested": 4,
+     "issued": 0,
+     "stock": 10
+    }
+   ],
+   "outward": [],
+   "notifications": []
+  },
+  "after": {
+   "pk": 4,
+   "number": "REQ-20261129-0004",
+   "status": "authorized",
+   "hod_approver": "hod_it",
+   "issuer": null,
+   "rejection_reason": null,
+   "sent_back_reason": null,
+   "notes": null,
+   "lines": [
+    {
+     "code": "ST001",
+     "requested": 4,
+     "issued": 0,
+     "stock": 10
+    }
+   ],
+   "outward": [],
+   "notifications": []
+  }
+ },
+ {
+  "flow": "UC06-E2-purpose-9",
+  "alert": "Purpose must be at least 10 characters.",
+  "server": {
+   "status": 400,
+   "body": {
+    "success": false,
+    "error": "Purpose must be at least 10 characters"
+   }
+  },
+  "after": {
+   "pk": 8,
+   "number": "REQ-20261129-0008",
+   "status": "sent_back",
+   "hod_approver": "hod_it",
+   "issuer": null,
+   "rejection_reason": null,
+   "sent_back_reason": "Add cost centre",
+   "notes": null,
+   "lines": [
+    {
+     "code": "ST001",
+     "requested": 1,
+     "issued": 0,
+     "stock": 10
+    }
+   ],
+   "outward": [],
+   "notifications": []
+  }
+ },
+ {
+  "flow": "UC06-E3-other-initiator",
+  "status": 404,
+  "after": {
+   "pk": 8,
+   "number": "REQ-20261129-0008",
+   "status": "sent_back",
+   "hod_approver": "hod_it",
+   "issuer": null,
+   "rejection_reason": null,
+   "sent_back_reason": "Add cost centre",
+   "notes": null,
+   "lines": [
+    {
+     "code": "ST001",
+     "requested": 1,
+     "issued": 0,
+     "stock": 10
+    }
+   ],
+   "outward": [],
+   "notifications": []
+  }
+ }
+]
