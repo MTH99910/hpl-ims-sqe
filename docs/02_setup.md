@@ -1,6 +1,6 @@
 # Setup, start, seed and reset
 
-All commands run from the repository root. Tested on Linux (CachyOS, kernel 7.3) and on GitHub Actions `ubuntu-latest`.
+All commands run from the repository root. Tested on Linux (CachyOS, kernel 7.3) and on GitHub Actions `ubuntu-24.04` (pinned; see `docs/14_ci_gate.md`).
 
 ## 1. Prerequisites
 | Tool | Version used | Why |

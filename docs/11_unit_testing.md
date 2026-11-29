@@ -15,6 +15,8 @@ FAST_HASH=1 .venv/bin/pytest tests/team/unit --cov --cov-report=json:reports/tmp
 | Full files | `requisition/models.py`, `requisition/forms.py`, `requisition/views.py`, `inventory/models.py`, `core/models.py` | 794 | 202 | 100 % of feasible statements and branches |
 | Endpoint functions used by the workflows | `core/views.py`: `login_view`, `logout_view`, `notifications_list`, `notifications_api`, `mark_notification_read`, `mark_all_notifications_read`, `create_notification`; `inventory/views.py`: `get_item_details` | (per function) | (per function) | 100 % |
 
+**Why three coverage numbers appear in this report:** the gate's scope is the business logic above (5 full files + the 8 endpoint functions = 795 statements, 204 branches) and it reports **100 % of feasible** (the allowlisted lines are justified in §2); the raw coverage.py total over every file in the `include` set is about 73 % because those files also contain the out-of-scope views listed below (Super Admin, item/location CRUD); SonarQube's **95.9 %** (`docs/03`) is measured over the analysed sources with the same exclusions as `.coveragerc` but without the function-level scope of the gate.
+
 Raw report (coverage.py): requisition/models.py 100 %, requisition/forms.py 100 %, inventory/models.py 100 %, core/models.py 100 %, requisition/views.py 93 % — the difference is exactly the justified code in §2. The gate fails CI if any other line or branch is uncovered, **and** if a justification becomes stale (code covered but still listed).
 
 **Omitted files and why** (they are not business logic of WF1/WF2):
@@ -117,7 +119,7 @@ MC/DC: R1 → rows 3 vs 6 (only action changes, reason absent: error field diffe
 | 3 | F | – | empty → 404 (non-admin) | UT51 (user_it, superadmin) |
 MC/DC: is_hod → 1 vs 3; department → 1 vs 2.
 
-## 5. Defects found by the unit suite (xfail strict)
+## Defects found by the unit suite (xfail strict)
 F3 (UT69), F4 (UT58, UT59), F5 (UT121), F6 (UT105), F7 (UT70), F13 (UT63), F14 (UT97), F15 (UT95b).
 
 **Fixed and verified 28 Nov:** F13 (#15) and F3 + F4 (#16) — markers removed in the PR's first commit (CI red), fix in the second (CI green); see doc 14 §3. Still open (markers remain): F5, F6, F7, F14, F15.

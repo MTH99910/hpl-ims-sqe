@@ -1,4 +1,4 @@
-# Accessibility and usability evaluation (Area 3a)
+# Accessibility and usability evaluation (area 3)
 
 **Scope:** the key screens of both workflows — HOD approval (WF1, UC-01/UC-02) and Admin issue (WF2, UC-03/UC-04) — the key screens of UC-05/UC-06 (requisition create and resubmit, §5) — plus the HOD dashboard, Admin dashboard and login page (scanned, not key screens). Risk addressed: **PR-7** (errors do not tell the user what to fix; forms not keyboard / screen-reader usable).
 

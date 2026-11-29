@@ -12,3 +12,5 @@
 All team work lives in `tests/team/`, `scripts/team/`, `docs/` and `.github/`. Any change to upstream application code is made only through a documented, reviewed pull request (defect fixes / accessibility fix).
 
 Note: upstream commits compiled `__pycache__/*.pyc` files. They are untracked in the first team commit (they are build artefacts, not source) — the baseline tag still points at the untouched upstream state.
+
+**Registration:** the repository is registered in Section B's tab of the shared project registration sheet (row 21: roll numbers 24i-3087, 24i-3001, 24i-3057; upstream URL https://github.com/arijit258/Inventory-Management-System). Evidence: `reports/screenshots/registration-sheet-row.png` (our group is row 21).
