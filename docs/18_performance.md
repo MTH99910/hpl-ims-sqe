@@ -39,3 +39,15 @@ Raw output: `tests/team/perf/results/` — `summary-*.json` (k6 summary export),
 * **REC02** — failure on the very first write (`Transaction.objects.create`) → no trace; retry succeeds with exactly one transaction.
 * **REC03** — the same failure injected in the **create API** leaves an orphan requisition → defect **F6 (#5)** (xfail strict).
 Result: 2 passed, 1 expected failure (defect).
+
+## 4. Findings (root cause · severity · risk · fix)
+
+| ID | Finding | Evidence | Root cause | Severity | Risk | Fix / recommendation |
+|---|---|---|---|---|---|---|
+| P1 | No response-time or failure-rate finding: both workloads pass with a wide margin | §2, `results/console-*.txt` (thresholds PASS) | — | — | PR-9 (6, Low) → residual Low (2) | none needed for reads |
+| P2 | Isolated slow requests at 5 users (max 230–260 ms vs median ≈ 5 ms) | `summary-5vu-*.json` (max), `server-*.log` | 2 synchronous gunicorn workers: a request that arrives while both are busy waits in the queue | S4 (observation) | PR-9 | more workers / async workers if concurrent use grows; re-measure |
+| P3 | Write operations (approve / issue) not load-tested; SQLite serialises writes | test scope (one operation required) | SQLite database-level write lock; no `select_for_update` on items | not measured — residual risk | PR-2, PR-9 | load-test the issue operation before production; PostgreSQL + row locks (also closes the F7 race, see doc 10 §6) |
+| R1 | A failure in the middle of the **create API** leaves an orphan requisition (REC03) | `test_recovery.py::test_REC03` (xfail strict), issue F6 #5 | `create_requisition_api` writes the requisition and its lines without `transaction.atomic`, and a broad `except Exception` turns the failure into a 500 after the first write | S2 | PR-5 (15, High) → residual Medium (9) | wrap the create in `transaction.atomic()`, catch only expected exceptions (F6) |
+| R2 | The **issue** operation recovers correctly (no partial stock posting, no duplicates on retry) | REC01, REC02 pass | `IssueItemsView.form_valid` runs inside `transaction.atomic()` | — (verified control) | PR-5 | keep REC01/REC02 in the CI gate |
+
+**Validity after the fix PRs.** The runs were made on 26 Nov (commit in `results/env.txt`). PR #16 changed only the Admin branch of `HODApprovalView.get_queryset` (Admins now get an empty queryset); the measured path (an HOD opening the approval screen) executes the same code, so the results still describe the current `main`. PR #15 changes only the issue view. PR #20 changes the *markup* of this screen (labels, headings, one meta tag — about 25 lines in 4 templates), not its queries; its effect on render time is negligible but was **not re-measured** — the numbers above belong to the build in `env.txt`.

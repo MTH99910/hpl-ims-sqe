@@ -1,5 +1,10 @@
 # HPL Inventory Management System
 
+> **SE3002 Software Quality Engineering — testing project (Section B: M. Tahir Habib 24I-3087, Abdul Rehman 24I-3001).**
+> System under test: upstream https://github.com/arijit258/Inventory-Management-System at commit `549113c` (tag `baseline-upstream`; see `docs/UPSTREAM.md`). Scope: Requisition module — WF1 HOD approval, WF2 Admin issue.
+> Team tests are in `tests/team/`, team scripts in `scripts/team/`, reports in `reports/`, documents in `docs/` (setup, seed and reset: `docs/02_setup.md`; tool versions: `docs/tool_versions.md`; CI: `.github/workflows/ci.yml`, described in `docs/14_ci_gate.md`). The PDF report is generated from `docs/` by `scripts/team/build_report.py`.
+> The rest of this README is the upstream project's own documentation, unchanged.
+
 A comprehensive Django-based inventory management system designed for managing stationery and housekeeping items with role-based workflow approval.
 
 ## Table of Contents

@@ -45,6 +45,10 @@ def main(paths):
     pct = 100.0 * covered / len(rows)
     out.append("")
     out.append(f"**Requirements coverage: {covered}/{len(rows)} = {pct:.0f} %** (requirement covered = at least one linked test executed and passed)")
+    out.append("")
+    out.append("*Defects* lists every defect found against the requirement, including fixed ones: F13 #1 (PR #15), "
+               "F3 #2 and F4 #3 (PR #16), F20 #13 (PR #20) are fixed and verified; their tests now pass without markers. "
+               "Expected-fail tests belong to the defects still open (F5, F6, F7, F14-F19).")
     text = "\n".join(out)
     (ROOT / "reports").mkdir(exist_ok=True)
     (ROOT / "reports/rtm_coverage.md").write_text(text + "\n")

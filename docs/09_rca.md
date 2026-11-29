@@ -27,7 +27,7 @@ Method: **5 Whys** (each answer verified in the source or by a test, not guessed
 * **Environment:** none.
 
 ### Corrective action
-Save every line form explicitly (not only changed ones) before posting stock, so the submitted quantity is always persisted — fix PR (fails before / passes after): UT63, API X4, UC-03 main/A1 turn from expected-fail to pass; markers removed.
+Save every line form explicitly (not only changed ones) before posting stock, so the submitted quantity is always persisted — **done: PR #15, merged 28 Nov, issue #1 verified** (fails before / passes after): UT63, API X4, UC-03 main/A1 turn from expected-fail to pass; markers removed.
 
 ### Preventive actions
 1. Keep the "accept the defaults" tests (UT63, X4, UC-03 main) in the CI gate.
@@ -59,7 +59,7 @@ Save every line form explicitly (not only changed ones) before posting stock, so
 * **Environment:** DEBUG on, so 403/404 behaviour was never exercised like production.
 
 ### Corrective action
-Add `UserPassesTestMixin`-based Admin check to `IssueItemsView` (fix PR; SEC-03/06/08, UT69, API DT-4 and M8 flip from expected-fail to pass). Same pattern for F4 in `HODApprovalView`.
+Add the existing `AdminRequiredMixin` (a `UserPassesTestMixin`) to `IssueItemsView` — **done: PR #16, merged 28 Nov, issues #2/#3 verified** (fix PR; SEC-03/06/08, UT69, API DT-4 and M8 flip from expected-fail to pass). Same pattern for F4 in `HODApprovalView`.
 
 ### Preventive actions
 1. The Playwright access matrix (SEC-01..08) and API DT-1/DT-4 run in CI on every PR.

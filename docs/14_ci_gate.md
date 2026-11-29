@@ -51,7 +51,7 @@ Evidence: `reports/screenshots/github-run-blocked-red.png`, `github-pr17-checks.
 ### 3.3 Second fix PR — F3 (#2) + F4 (#3)
 PR **[#16](https://github.com/MTH99910/hpl-ims-sqe/pull/16)**, merged as `31a9c91`.
 1. `44cb56c test(F3,F4): …remove xfail markers` — run [https://github.com/MTH99910/hpl-ims-sqe/actions/runs/46162619107](https://github.com/MTH99910/hpl-ims-sqe/actions/runs/46162619107) **red**: UT58, UT59, UT69; API DT-1 R7, DT-4 ×3 (hod_it, user_it, superadmin), M8, ST issued→authorized; access matrix SEC-03/05/06/08.
-2. `6b70be4 fix(F3,F4): enforce role checks on the server` — `AdminRequiredMixin` on `IssueItemsView`, empty approval queryset for Admins — run [https://github.com/MTH99910/hpl-ims-sqe/actions/runs/46162894262](https://github.com/MTH99910/hpl-ims-sqe/actions/runs/46162894262) **green** on all six jobs → merged. Access matrix 8/8 as expected (`reports/security/after-fix/`); API status-code coverage 25/25 (+3 blocked) → 27/27 (+1 blocked: F14).
+2. `6b70be4 fix(F3,F4): enforce role checks on the server` — `AdminRequiredMixin` on `IssueItemsView`, empty approval queryset for Admins — run [https://github.com/MTH99910/hpl-ims-sqe/actions/runs/46162894262](https://github.com/MTH99910/hpl-ims-sqe/actions/runs/46162894262) **green** on all six jobs → merged. Access matrix 8/8 as expected (`reports/security/after-fix/`); API status-code coverage 25/25 (+3 blocked) → 27/27 (+1 blocked: F6 family — foreign `api/update` → 500 instead of 404).
 Evidence: `reports/screenshots/github-run-f3f4-red.png`, `github-run-f3f4-green.png`, `github-pr16-commits.png`, `github-pr16-merged.png`.
 
 ### 3.4 State of `main` after both merges
