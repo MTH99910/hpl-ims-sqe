@@ -6,10 +6,11 @@
 | Suite | Cases | Passed | Expected-fail (open defect, strict) |
 |---|---|---|---|
 | `test_api_generated.py` — EP + 3-point BVA for every input of 7 operations (all 164 generated cases) | 164 | 134 | 30 |
-| `test_api_workflows.py` — state transitions, DT-1, DT-4, repeated requests, cross-workflow, method/auth/content type | 52 | 45 | 7 |
+| `test_api_workflows.py` — state transitions, DT-1, DT-4, repeated requests, cross-workflow, method/auth/content type | 52 | **52** (45 before the fix PRs) | **0** (7 before: F13 ×1, F3 ×4, F4 ×2) |
 | `tests/team/integration/test_recovery.py` | 3 | 2 | 1 |
 
-Command (27 Nov, before Member A's fix PRs): `pytest tests/team/api tests/team/integration -q` → **181 passed, 38 xfailed**; `python tests/team/api/coverage_report.py` → 674 recorded calls.
+Command (29 Nov, `main` after the fix PRs #15 F13 and #16 F3+F4, plus the a11y templates): `pytest tests/team/api tests/team/integration tests/team/datagen -q` → **195 passed, 31 xfailed** = API **186 passed + 30 xfailed**, recovery 2 + 1, generator self-tests 7; `python tests/team/api/coverage_report.py` → 674 recorded calls.
+Before the fix PRs (27 Nov): API + integration 181 passed, 38 xfailed (API 179 + 37). The 7 markers removed in #15/#16 now pass as normal tests; the remaining 30 expected failures are the open defects F5, F6, F16, F17, F18 (generated cases).
 
 **Login cases (decision).** For credentials, "valid" means *the real value of an existing account*, not only "satisfies `minLength`". `test_API_login_generated` therefore sends the seeded account `hod_it` / `Test@12345` with one field replaced by the generated value; for a valid case (`ok`, and the BVA values `p`, `pp`) the account is first provisioned so that the generated value *is* its username or password. The value sent still comes only from the generator, and the lower boundary (a 1-character credential) is a genuine successful login (302 to `/requisition/hod/`, dashboard then 200). Invalid cases (empty, missing) → 200 with "Invalid username or password" and the dashboard still redirects to the login page.
 
@@ -24,16 +25,16 @@ Techniques applied at API level (each executable case counted once):
 * **Cross-workflow** — WF1 approve → WF2 issue (shared `status`, `stock`, transaction `balance_after`, read back through the item API); WF1 reject → WF2 refused; send back → resubmit → approve → issue.
 
 ## 2. API coverage criteria (Martín-López et al., 2019)
-`reports/api_coverage.md` (674 recorded calls) — **100 % of every reachable criterion**: paths 9/9, operations 11/11, parameters 22/22, parameter values (enums) 14/14, request content types 5/5, status-code classes 23/23, status codes 25/25, response body properties 28/28, response content types 7/7.
-Three documented status codes are **blocked by open defects** and listed separately (not hidden): 403 for a non-Admin `GET`/`POST /issue/` (F3) and 404 for a foreign `update` (F6 — returns 500).
+`reports/api_coverage.md` (674 recorded calls) — **100 % of every reachable criterion**: paths 9/9, operations 11/11, parameters 22/22, parameter values (enums) 14/14, request content types 5/5, status-code classes 23/23, status codes **27/27**, response body properties 28/28, response content types 7/7.
+One documented status code is **blocked by an open defect** and listed separately (not hidden): 404 for a foreign `update` (F6 family — returns 500). Before the F3 fix (#16) the 403 for a non-Admin `GET`/`POST /issue/` was blocked too (25/25 + 3 blocked); both 403s are now covered.
 
 ## 3. Endpoint weaknesses (each: root cause · severity · risk · fix)
 
 | # | Endpoint | Weakness (evidence) | Root cause | Sev | Risk | Fix |
 |---|---|---|---|---|---|---|
-| W1 | `POST /requisition/{pk}/issue/` | Any logged-in role can issue (DT-4, M8) — **F3 #2** | no server-side role check | S1 | PR-1 | `AdminRequiredMixin` on the view |
-| W2 | `POST /requisition/{pk}/hod-approval/` | Admin can decide on any state, issued → authorized (ST, DT-1 R7) — **F4 #3** | admin branch returns unfiltered queryset | S1 | PR-3, PR-4 | restrict to HOD + own dept + `pending_hod` |
-| W3 | `POST /requisition/{pk}/issue/` | Unchanged pre-filled quantity not saved (X4) — **F13 #1** | formset skips unchanged forms | S1 | PR-2 | save every line form |
+| W1 | `POST /requisition/{pk}/issue/` | Any logged-in role can issue (DT-4, M8) — **F3 #2** | no server-side role check | S1 | PR-1 | `AdminRequiredMixin` on the view — **fixed #16** |
+| W2 | `POST /requisition/{pk}/hod-approval/` | Admin can decide on any state, issued → authorized (ST, DT-1 R7) — **F4 #3** | admin branch returns unfiltered queryset | S1 | PR-3, PR-4 | restrict to HOD + own dept + `pending_hod` — **fixed #16** |
+| W3 | `POST /requisition/{pk}/issue/` | Unchanged pre-filled quantity not saved (X4) — **F13 #1** | formset skips unchanged forms | S1 | PR-2 | save every line form — **fixed #15** |
 | W4 | `POST /requisition/api/create/` | unknown item → 500 + orphan requisition (generated `items[0].id:EP:02`, REC03) — **F6 #5** | no `transaction.atomic`, lines validated after header insert | S2 | PR-5, PR-6 | validate first, wrap in atomic, 400 |
 | W5 | create / update API | wrong types → 500; decimal qty truncated; unknown `uom` stored (16 generated cases) — **F16 #8** | hand-written validation assumes types | S3 | PR-6 | form/serializer validation, 400 per field |
 | W6 | create / update API | inactive item accepted — **F17 #9** | `Item.objects.get(pk)` without `is_active` | S3 | PR-6 | filter `is_active=True` |
