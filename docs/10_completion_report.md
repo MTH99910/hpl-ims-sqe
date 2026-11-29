@@ -1,7 +1,7 @@
 # Test completion report
 
 **Scope:** Requisition module of HPL IMS @ `549113c` — WF1 (HOD approval) and WF2 (Admin issue), as defined in `docs/01_test_basis.md`.
-**Status of this report:** 28 Nov 2026 — after the fix PRs #15 (F13) and #16 (F3+F4) were merged (`main` @ `afd3622`). Updated 29 Nov with Member 2's a11y PR (branch `fix/a11y-hod-approval-screen`, fixes F20 #13), which closes the last ⟳ rows.
+**Status of this report:** 28 Nov 2026 — after the fix PRs #15 (F13) and #16 (F3+F4) were merged (`main` @ `afd3622`). Updated 29 Nov with Member 2's a11y PR (branch `fix/a11y-hod-approval-screen`, fixes F20 #13), which closes the last ⟳ rows. Updated 29 Nov (evening) with Member 3's PR #29 (use cases UC-05/UC-06, accessibility of their two key screens, defect F22 #28).
 
 ## 1. What was tested — and what was not
 | Level / activity | Tested | Result |
@@ -10,8 +10,8 @@
 | MCC / MC-DC | BR-2 `is_pending_action` (8 rows + 1 infeasible), BR-1 stock check, reason rule (8 rows), HOD queryset | all rows executed; MC/DC pairs identified for every condition |
 | Mutation | 267 business-rule mutants (268 after the F13 fix), 3 custom operators | 100 % of non-equivalent killed — 254/254, after the fixes 255/255 in CI (13 equivalent, justified) |
 | API / integration | 216 API cases (EP + 3-point BVA from 164 generated cases, DT-1/DT-4, 18 state transitions, repeated requests, cross-workflow) + 3 recovery | API 186 pass, 30 expected-fail (179 / 37 before the fix PRs); recovery 2 pass, 1 expected-fail (F6); 9 API coverage criteria at 100 % of reachable (status codes 27/27, 1 blocked by F6 — foreign `api/update` returns 500 instead of 404) |
-| Use cases (E2E) | UC-01…UC-04, every main/alternative/exception flow (20 flows) | all executed, 35 tests; expected failures 3 (F13 ×2, F20) → 1 (F20) after #15 → **0** after the a11y PR (35 passed, 29 Nov) |
-| Usability / accessibility | 2 task tests (one keyboard-only), axe on 5 screens, Lighthouse on 2 key screens, fix + re-scan | HOD screen: Lighthouse a11y 92 → 100, SEO 90 → 100, axe 3 → 0 rules; issue screen 92 → 98, axe 3 → 1 (`heading-order`); UX-01/UX-02 pass (`docs/16_a11y_findings.md`) |
+| Use cases (E2E) | UC-01…UC-06, every main/alternative/exception flow (32 flows; UC-05/UC-06 added by Member 3 on 29 Nov) | all executed; expected failures 3 (F13 ×2, F20) → 1 (F20) after #15 → **0** after the a11y PR (35 passed); with #29 the full E2E suite is **49 passed** (12 new use-case tests, axe on 2 more screens), 0 expected failures |
+| Usability / accessibility | 2 task tests (one keyboard-only), axe on 7 screens, Lighthouse on 4 key screens, fix + re-scan | HOD screen: Lighthouse a11y 92 → 100, SEO 90 → 100, axe 3 → 0 rules; issue screen 92 → 98, axe 3 → 1 (`heading-order`); create / resubmit screens (UC-05/UC-06) 84 → 88, SEO 90 → 100, axe 7 → 5 rules (A13–A18 residual); UX-01/UX-02 pass (`docs/16_a11y_findings.md`) |
 | Security | 8 access decisions, ZAP passive (361 messages), 6 controls, pip-audit (84 packages) | 4 access violations (F3, F4) → 8/8 as expected after #16; configuration weaknesses (DEBUG, cookies, CSP, SRI) remain |
 | Performance / recovery | 4 k6 runs (1 VU ×2, 5 VU ×2), failure injection on the issue | all within targets; full rollback and clean retry |
 
