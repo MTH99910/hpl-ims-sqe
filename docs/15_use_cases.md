@@ -48,7 +48,7 @@ Seeded starting data: `scripts/team/seed_team.py` (reset before every test). Pas
 
 **Exception flows**
 * **E1 – Send back without comments:** the browser blocks submission (required field); the page stays on the form; nothing is saved.
-* **E2 – Reject without a reason (server check):** with the browser check bypassed, the server refuses the decision ("Rejection reason is required.") and nothing is saved. **Defect F20 (#13):** the error is rendered inside the hidden reason section, so the user cannot see it — the test is marked `test.fail` until the fix.
+* **E2 – Reject without a reason (server check):** with the browser check bypassed, the server refuses the decision ("Rejection reason is required.") and nothing is saved. **Defect F20 (#13):** the error is rendered inside the hidden reason section, so the user could not see it. The test was marked `test.fail` on the baseline; the a11y PR (`fix/a11y-hod-approval-screen`, fixes #13) re-opens the section that has the error, and the test now passes as a normal test.
 
 **Postconditions** — success: status `sent_back` (or `rejected` in A1) with the comment/reason and timestamp, initiator notified (`requisition_sent_back` / `requisition_rejected`). Failure: status `pending_hod`, no reason stored, no notifications.
 
@@ -77,7 +77,7 @@ Seeded starting data: `scripts/team/seed_team.py` (reset before every test). Pas
 
 **Postconditions** — success: status `issued`, issuer = Admin, issued quantities stored, stock reduced by exactly the issued amount, one outward transaction per issued line, initiator notified. Failure: status `authorized`, stock and transactions unchanged.
 
-**Defect F13 (#1):** in the main flow and A1 the pre-filled quantity is not saved, so stock is **not** reduced although the requisition shows *Issued*. These two tests are marked `test.fail` (they fail on the baseline, as expected) and become normal tests in the fix PR.
+**Defect F13 (#1):** in the main flow and A1 the pre-filled quantity is not saved, so stock is **not** reduced although the requisition shows *Issued*. These two tests were marked `test.fail` on the baseline; the markers were removed in the fix PR #15 and both now pass as normal tests.
 
 **Automation:** `uc03-admin-issue-full.spec.ts` — `UC-03 main`, `A1`, `A2`, `E1`, `E2`.
 
@@ -107,4 +107,4 @@ Seeded starting data: `scripts/team/seed_team.py` (reset before every test). Pas
 ---
 
 ## Results (Playwright, Chromium 136)
-All 20 use-case flows + 2 usability tasks ran: **22 passed** (including the 3 flows that are expected to fail because of F13 and F20 — Playwright counts an expected failure that does fail as a pass). Report: `reports/playwright/index.html`.
+All 20 use-case flows + 2 usability tasks ran: **22 passed**. On the baseline this included 3 expected failures (F13 ×2, F20 — Playwright counts an expected failure that does fail as a pass); after #15 (F13) and the a11y PR (F20) there are **no expected failures** left (29 Nov, rebased branch: full E2E 35 passed). Report: `reports/playwright/index.html`.

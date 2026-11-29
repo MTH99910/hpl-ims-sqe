@@ -1,0 +1,22 @@
+[
+  {
+    "screen": "hod-approval",
+    "url": "/requisition/1/hod-approval/",
+    "finalUrl": "http://127.0.0.1:8010/requisition/1/hod-approval/",
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "failedAudits": []
+  },
+  {
+    "screen": "issue-items",
+    "url": "/requisition/4/issue/",
+    "finalUrl": "http://127.0.0.1:8010/requisition/4/issue/",
+    "accessibility": 98,
+    "bestPractices": 100,
+    "seo": 100,
+    "failedAudits": [
+      "heading-order"
+    ]
+  }
+]

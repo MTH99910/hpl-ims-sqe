@@ -27,6 +27,15 @@ Reported per day because all execution happened in this week. Planned = `docs/04
 |---|---|---|
 | Member B: setup on own machine, commit areas 2 + 3a | done on Windows 11; all numbers re-verified before commit; CI on `main` fully green for the first time | ✔ |
 | Member B: generated login cases, harness check | 164/164 generated cases executed; API harness fix (GETs followed redirects) → 181 + 38 | ✔ |
+| Member B: a11y fix + after-scan, findings doc (planned as a PR) | patch applied on `fix/a11y-hod-approval-screen`; after-reports regenerated on B's machine (HOD approval: Lighthouse a11y 92 → 100, axe 3 → 0); full E2E 35 passed; `docs/16` written — PR **not opened** (waited for the fix PRs, see Sat) | ◐ local only |
+| Member B: regeneration demo | prediction written first; local run = prediction (170 cases, 6 failing tests); `docs/12` §4 with real results | ◐ PR pending |
+
+**Problems and control actions (Member B)**
+| Problem | Effect | Control action |
+|---|---|---|
+| No Python 3.12, no WSL distro, no `gh` on B's Windows machine | setup different from the handover's WSL path | native Windows with uv-managed Python 3.12; pushes and PRs through GitHub Desktop / web |
+| `requests.Session.get()` silently followed redirects in the API harness | GET assertions and the coverage log saw the final page's status, not the endpoint's | fixed once in `ApiClient.get()`; whole suite re-run (pass/xfail split of existing tests unchanged) |
+| Full E2E run overwrote Member A's committed security screenshots | risk of committing changed evidence that is not B's | restored with `git checkout` before every commit |
 
 ## Sat 28 Nov
 | Planned for the day | Actual | Status |
@@ -42,6 +51,20 @@ Reported per day because all execution happened in this week. Planned = `docs/04
 | F13 fix commit still red in `e2e` | PR could not be merged | two latent UC-03 test problems that the expected-fail marker had hidden (ambiguous locator; oracle taken from defective behaviour) — corrected in a separate commit; new test-design rules R2/R3 in the test plan |
 | Branch protection now applies to documentation too | no direct pushes to `main` | all remaining changes (docs, Member B's a11y and regeneration PRs) go through PRs |
 
+## Sun 29 Nov
+| Planned for the day | Actual | Status |
+|---|---|---|
+| Member B: rebase the a11y branch on the fixed `main`, re-run, PR "Fixes #13" | rebased on `009cc3c`; full E2E **35 passed, 0 expected failures** (F13/F3/F4 fixed by #15/#16, F20 by this PR); axe re-scan identical to the committed after-reports; PR opened with the post-fix numbers in docs 05, 10, 12 and this report | ✔ |
+| Member B: post-fix API numbers | API 186 passed + 30 xfailed, recovery 2 + 1, status codes 27/27 (+1 blocked, F6 family) — equal to Member A's numbers | ✔ |
+| Member B: regeneration demo PR | rebased; pushed in two steps so CI shows both gates (stale data, then failing API tests); left open | ✔ |
+| Member B: effort actuals | reconstructed from session timeline and commits (docs 05) | ✔ |
+
+**Problems and control actions (Member B)**
+| Problem | Effect | Control action |
+|---|---|---|
+| CI only runs on PRs/pushes to `main`, and only on the branch head | pushing the demo branch in one go would show only the second failure point | pushed the spec-only commit first, opened the PR, then pushed the regenerated data |
+| Effort was not stop-watched | actuals are approximate | reconstructed from timestamps, marked ± 30 %, method stated in docs 05 |
+
 ## GQM
 **Goal:** assess the release readiness of the Requisition workflows WF1/WF2 from the tester's point of view.
 
@@ -49,4 +72,4 @@ Reported per day because all execution happened in this week. Planned = `docs/04
 |---|---|---|---|
 | Q1 How defect-prone is the module? | **Defect density** = confirmed code defects / KLOC in scope | 13 / 1.406 KLOC = **9.2 defects/KLOC** (F21 is a documentation mismatch, excluded; KLOC = SonarQube ncloc of the 5 full-scope files 1 312 + 94 lines of in-scope endpoint functions) | High for such a small module, but expected: upstream had **no tests** at all, and the first full test pass always finds the backlog. 3 of the 13 are S1 and all three sit on the main path of the two workflows (F3, F4, F13) — density alone understates the risk. |
 | Q2 How completely are the requirements verified? | **Requirements coverage** = FR/BR with ≥ 1 linked test executed and passing / total (`scripts/team/rtm_check.py` on the JUnit results of all suites) | **19 / 19 = 100 %** | Coverage by *passing* tests is 100 %, but 7 requirements also have *expected-fail* tests pointing at open defects — "covered" does not mean "satisfied". |
-| Q3 How effective are the fixes? | **Reopen rate** = reopened / fixed | 26 Nov: 0 / 0 (no fix merged). **28 Nov: 0 / 3** (F13, F3, F4 fixed, none reopened) | Every fix was verified by the tests that had demonstrated the defect (red → green in CI), so a reopen would need a regression the gate does not catch. Small sample: 0 / 3 shows the fixes held, not that the process is reliable. F20 is added when Member B's PR is merged. |
+| Q3 How effective are the fixes? | **Reopen rate** = reopened / fixed | 26 Nov: 0 / 0 (no fix merged). **28 Nov: 0 / 3** (F13, F3, F4 fixed, none reopened). **29 Nov: 0 / 4** (+ F20, a11y PR) | Every fix was verified by the tests that had demonstrated the defect (red → green in CI), so a reopen would need a regression the gate does not catch. Small sample: 0 / 3 shows the fixes held, not that the process is reliable. |

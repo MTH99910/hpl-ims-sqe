@@ -1,7 +1,7 @@
 # Test completion report
 
 **Scope:** Requisition module of HPL IMS @ `549113c` — WF1 (HOD approval) and WF2 (Admin issue), as defined in `docs/01_test_basis.md`.
-**Status of this report:** 28 Nov 2026 — after the fix PRs #15 (F13) and #16 (F3+F4) were merged (`main` @ `afd3622`). Rows marked ⟳ are updated when Member B's a11y PR (F20) is merged.
+**Status of this report:** 28 Nov 2026 — after the fix PRs #15 (F13) and #16 (F3+F4) were merged (`main` @ `afd3622`). Updated 29 Nov with Member B's a11y PR (branch `fix/a11y-hod-approval-screen`, fixes F20 #13), which closes the last ⟳ rows.
 
 ## 1. What was tested — and what was not
 | Level / activity | Tested | Result |
@@ -10,8 +10,8 @@
 | MCC / MC-DC | BR-2 `is_pending_action` (8 rows + 1 infeasible), BR-1 stock check, reason rule (8 rows), HOD queryset | all rows executed; MC/DC pairs identified for every condition |
 | Mutation | 267 business-rule mutants, 3 custom operators | 100 % of non-equivalent killed (13 equivalent, justified) |
 | API / integration | 216 API cases (EP + 3-point BVA from 164 generated cases, DT-1/DT-4, 18 state transitions, repeated requests, cross-workflow) + 3 recovery | API 186 pass, 30 expected-fail (179 / 37 before the fix PRs); recovery 2 pass, 1 expected-fail (F6); 9 API coverage criteria at 100 % of reachable (status codes 27/27, 1 blocked by F14) |
-| Use cases (E2E) | UC-01…UC-04, every main/alternative/exception flow (20 flows) | all executed, 35 tests; expected failures 3 (F13 ×2, F20) → 1 (F20 ⟳) after #15 |
-| Usability / accessibility | 2 task tests (one keyboard-only), axe on 5 screens, Lighthouse on 2 key screens, fix + re-scan | HOD screen: Lighthouse a11y 92 → 100, axe 3 → 0 rules |
+| Use cases (E2E) | UC-01…UC-04, every main/alternative/exception flow (20 flows) | all executed, 35 tests; expected failures 3 (F13 ×2, F20) → 1 (F20) after #15 → **0** after the a11y PR (35 passed, 29 Nov) |
+| Usability / accessibility | 2 task tests (one keyboard-only), axe on 5 screens, Lighthouse on 2 key screens, fix + re-scan | HOD screen: Lighthouse a11y 92 → 100, SEO 90 → 100, axe 3 → 0 rules; issue screen 92 → 98, axe 3 → 1 (`heading-order`); UX-01/UX-02 pass (`docs/16_a11y_findings.md`) |
 | Security | 8 access decisions, ZAP passive (361 messages), 6 controls, pip-audit (84 packages) | 4 access violations (F3, F4) → 8/8 as expected after #16; configuration weaknesses (DEBUG, cookies, CSP, SRI) remain |
 | Performance / recovery | 4 k6 runs (1 VU ×2, 5 VU ×2), failure injection on the issue | all within targets; full rollback and clean retry |
 
@@ -27,7 +27,7 @@
 
 ## 3. Defects
 14 logged (#1–#14): **S1 × 3** (F13 stock not deducted, F3 any user can issue, F4 Admin approves / re-authorizes), **S2 × 4** (F7, F6, F14, F19), **S3 × 6**, **S4 × 1**. Pareto: error-handling 36 %, then validation / data-integrity / access-control 14 % each → 4 categories = 79 % of defects. Root-cause analyses: F13, F3 (`docs/09_rca.md`).
-**Fixed and verified (28 Nov):** F13 (#15), F3 + F4 (#16) — issues closed, `status:verified`, red→green runs linked. ⟳ F20 (Member B's a11y PR). Open (triaged *defer*): F7, F6, F14, F15, F16, F17, F18, F5, F19; *won't fix*: F21.
+**Fixed and verified (28 Nov):** F13 (#15), F3 + F4 (#16) — issues closed, `status:verified`, red→green runs linked. F20 (#13) by Member B's a11y PR (29 Nov) — UC-02 E2 passes as a normal test. Open (triaged *defer*): F7, F6, F14, F15, F16, F17, F18, F5, F19; *won't fix*: F21.
 
 ## 4. Exit / release criteria — actual vs target
 | Criterion | Target | Actual 26 Nov (before fixes) | Actual 28 Nov (after #15, #16) | Met? |
@@ -36,7 +36,7 @@
 | **EC-2** feasible coverage / mutation score | 100 % / ≥ 95 % | 100 % / 100 % | 100 % / ≥ 95 % (CI gate green on both PRs and on `main`) | **Yes** |
 | **EC-3** p95 and failures at 5 VUs | ≤ 800 ms, < 1 % | 6.18 / 6.00 ms, 0 % | unchanged (read path not touched) | **Yes** |
 | EC-4 requirements coverage | 100 % | 19 / 19 | 19 / 19 | Yes |
-| EC-5 serious/critical axe violations on the fixed screen | 0 | 1 serious (before) | 0 on the fix branch ⟳ | Yes once B's PR is merged |
+| EC-5 serious/critical axe violations on the fixed screen | 0 | 1 serious (before) | **0** (axe after the a11y PR: 0 violations of any impact on the HOD approval screen) | **Yes** |
 
 ## 5. Residual risk per risk
 | Risk | Before testing | Evidence | Residual (after fix PRs) |

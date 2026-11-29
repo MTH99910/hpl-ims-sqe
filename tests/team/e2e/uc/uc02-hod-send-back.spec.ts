@@ -64,7 +64,6 @@ test.describe('UC-02 HOD sends back a requisition', () => {
   });
 
   test('UC-02 E2: reject without a reason is refused by the server', async ({ page }) => {
-    test.fail(true, 'F20: the server error is rendered inside the hidden reason section - the user cannot see it');
     const before = dbState(SEED.pendingIT);
     await login(page, 'hod_it');
     await page.goto(`/requisition/${before.pk}/hod-approval/`);
