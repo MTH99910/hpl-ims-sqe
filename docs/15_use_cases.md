@@ -135,5 +135,33 @@ Seeded starting data: `scripts/team/seed_team.py` (reset before every test). Pas
 
 ---
 
+## UC-06 — Initiator revises a sent-back requisition and resubmits it  (owner: Member 3)
+**Actor:** Initiator (`user_it_1`) · **Requirements:** FR-15 (FR-05 for how the requisition reached `sent_back`) · **Rules:** BR-3 (`sent_back → pending_hod`; an authorized requisition cannot be modified), BR-1 (same create boundaries)
+**Preconditions:** the initiator's requisition "Single pen request for review" is `sent_back` (ST001 × 1, HOD comment "Add cost centre"); initiator logged in.
+**Trigger:** the initiator clicks **Resubmit** on the dashboard.
+
+**Main flow**
+1. The *Resubmit Requisition* screen opens, showing the HOD's comment ("HOD Comments for Revision: Add cost centre") and the current purpose and lines.
+2. The initiator adds the cost centre to the purpose and changes the ST001 quantity from 1 to 2.
+3. The initiator clicks **Resubmit for Approval**.
+4. The system shows "Requisition REQ-… has been resubmitted for HOD approval." and returns to the initiator dashboard.
+
+**Alternative flows**
+* **A1 – Change only the quantity:** the purpose stays as it was; the quantity becomes 3.
+* **A2 – Add an item while revising:** the initiator clicks **Add Another Item**, selects HK002 with quantity 4 and resubmits → the requisition now has two lines.
+
+**Exception flows**
+* **E1 – Requisition that is no longer editable:** the initiator opens the update URL of the authorized requisition "Pens for IT helpdesk counter", changes the purpose and submits → "This requisition cannot be modified"; status stays `authorized` and nothing changes. (The detail page offers no Edit button for it; the screen is reachable only by URL.)
+* **E2 – Purpose too short on resubmit:** a purpose of 9 characters → "Purpose must be at least 10 characters."; the requisition stays `sent_back` with the HOD's comment; the API refuses the same body with **400**.
+* **E3 – Another initiator's requisition:** `user_hr_1` opens the update URL of the IT requisition → *404 Not Found*; nothing changes.
+
+**Postconditions** — success: the **same** requisition (same number) is back in `pending_hod`; the send-back comment, send-back time, HOD approver and HOD action date are cleared; the new purpose and lines are saved; the HOD is notified again (`requisition_created`). Failure: status, comment and lines unchanged; no notification.
+
+**Notes:** in E1 the update screen of a non-editable requisition opens normally and, after the refusal, the button label changes from "Submit for Approval" to "Resubmit for Approval". The server rule holds; the screen should not be offered at all (observation, low severity).
+
+**Automation:** `uc06-initiator-resubmit.spec.ts` — `UC-06 main`, `A1`, `A2`, `E1`, `E2`, `E3`.
+
+---
+
 ## Results (Playwright, Chromium 136)
 All 20 use-case flows + 2 usability tasks ran: **22 passed**. On the baseline this included 3 expected failures (F13 ×2, F20 — Playwright counts an expected failure that does fail as a pass); after #15 (F13) and the a11y PR (F20) there are **no expected failures** left (29 Nov, rebased branch: full E2E 35 passed). Report: `reports/playwright/index.html`.
