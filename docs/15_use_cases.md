@@ -106,5 +106,34 @@ Seeded starting data: `scripts/team/seed_team.py` (reset before every test). Pas
 
 ---
 
+## UC-05 — Initiator creates a requisition  (owner: Member 3)
+**Actor:** Initiator (`user_it_1`, IT department) · **Requirements:** FR-14 (FR-01 for the HOD's queue) · **Rules:** BR-1 (create boundaries: purpose ≥ 10 characters after trimming, ≥ 1 item, quantity ≥ 1), BR-3 (a new requisition starts in `pending_hod`)
+**Preconditions:** initiator logged in; active items exist (ST001 stock 10, HK002 stock 50); ST099 is inactive.
+**Trigger:** the initiator clicks **New Requisition**.
+
+**Main flow**
+1. The *Create Requisition* screen opens with one empty item row.
+2. The initiator types the purpose ("UC-05 pens for the new IT lab").
+3. In the item row the initiator clicks the search button, searches "ST001" and clicks **Select**; the quantity is set to 1 and limited to the available stock.
+4. The initiator changes the quantity to 2 and clicks **Submit for Approval**.
+5. The system shows "Requisition REQ-… created successfully!" and returns to the initiator dashboard, where the new requisition is listed.
+
+**Alternative flows**
+* **A1 – Several items:** at step 3 the initiator also clicks **Add Another Item** and selects HK002 with quantity 5 → one requisition with two lines.
+* **A2 – Remove a row before submitting:** the initiator adds ST001 and HK002, then deletes the ST001 row with its delete button and confirms → only the HK002 line is saved.
+* **A3 – Purpose exactly at the limit:** a purpose of exactly 10 characters is accepted (boundary value "at").
+
+**Exception flows**
+* **E1 – Purpose too short:** a purpose of 9 characters → "Purpose must be at least 10 characters."; the screen stays on the form and nothing is saved. The same body sent directly to `POST /requisition/api/create/` is refused by the server with **400** "Purpose must be at least 10 characters", so the rule does not depend on the browser check.
+* **E2 – Quantity 0:** the browser blocks the submit with its own message "Value must be greater than or equal to 1." (field minimum 1); nothing is saved. Sent directly to the API, quantity 0 is refused with **400** "Item 1: Quantity must be at least 1".
+
+**Postconditions** — success: one requisition owned by the initiator in `pending_hod` with exactly the entered lines; the department's HOD is notified (`requisition_created`) and sees it in the pending queue; **no stock movement** (ST001 stays 10, no outward transaction). Failure: no requisition, no line item, no notification.
+
+**Notes:** an inactive item (ST099) is not offered by the item search ("No items found"). Defects that touch this screen but not these flows: F6 #5 (unknown item id through the API → 500 and an orphan requisition) and F17 #9 (inactive item accepted by the API), both tested at API level.
+
+**Automation:** `uc05-initiator-create.spec.ts` — `UC-05 main`, `A1`, `A2`, `A3`, `E1`, `E2`.
+
+---
+
 ## Results (Playwright, Chromium 136)
 All 20 use-case flows + 2 usability tasks ran: **22 passed**. On the baseline this included 3 expected failures (F13 ×2, F20 — Playwright counts an expected failure that does fail as a pass); after #15 (F13) and the a11y PR (F20) there are **no expected failures** left (29 Nov, rebased branch: full E2E 35 passed). Report: `reports/playwright/index.html`.
