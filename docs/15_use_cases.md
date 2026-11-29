@@ -157,7 +157,7 @@ Seeded starting data: `scripts/team/seed_team.py` (reset before every test). Pas
 
 **Postconditions** — success: the **same** requisition (same number) is back in `pending_hod`; the send-back comment, send-back time, HOD approver and HOD action date are cleared; the new purpose and lines are saved; the HOD is notified again (`requisition_created`). Failure: status, comment and lines unchanged; no notification.
 
-**Notes:** in E1 the update screen of a non-editable requisition opens normally and, after the refusal, the button label changes from "Submit for Approval" to "Resubmit for Approval". The server rule holds; the screen should not be offered at all (observation, low severity).
+**Notes:** in E1 the update screen of a non-editable requisition opens normally and, after the refusal, the button label changes from "Submit for Approval" to "Resubmit for Approval". The server rule holds; the screen should not be offered at all — logged as **F22 (#28)**, S4, triaged *defer* (risk PR-7).
 
 **Automation:** `uc06-initiator-resubmit.spec.ts` — `UC-06 main`, `A1`, `A2`, `E1`, `E2`, `E3`.
 
