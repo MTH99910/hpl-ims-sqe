@@ -20,6 +20,13 @@ export function dbState(purpose: string): ReqState {
   return JSON.parse(execFileSync(PY, [DB, 'state', purpose], { cwd: ROOT }).toString());
 }
 
+export type Counts = { requisitions: number; line_items: number; notifications: number; transactions: number };
+
+/** Row counts of the shared records - an exception flow must leave them unchanged. */
+export function dbCounts(): Counts {
+  return JSON.parse(execFileSync(PY, [DB, 'counts'], { cwd: ROOT }).toString());
+}
+
 export function resetDb() {
   execFileSync(PY, [DB, 'reset'], { cwd: ROOT });
 }
@@ -34,6 +41,15 @@ export async function login(page: Page, username: string) {
 
 export async function logout(page: Page) {
   await page.goto('/logout/');
+}
+
+/** Create/resubmit screen: choose an item for row `rowIndex` through the search modal. */
+export async function pickItem(page: Page, rowIndex: number, code: string) {
+  await page.locator(`#row-${rowIndex} .search-item-btn`).click();
+  await expect(page.locator('#itemSearchModal')).toBeVisible();
+  await page.locator('#itemSearchInput').fill(code);
+  await page.locator('#searchResultsBody tr', { hasText: code }).getByRole('button', { name: /select/i }).click();
+  await expect(page.locator('#itemSearchModal')).toBeHidden();
 }
 
 /** Every test starts from the same seeded data. */
@@ -52,4 +68,5 @@ export const SEED = {
   authorizedPaper: 'Printer paper for IT reports',       // ST002 x1 (stock 1)
   authorizedShort: 'Paper bulk order for training',      // ST002 x3 but stock 1
   issued: 'Gloves already issued earlier',
+  sentBack: 'Single pen request for review',             // ST001 x1, sent back with "Add cost centre"
 };
