@@ -1,5 +1,5 @@
 /**
- * Doc section 4 - access decisions verified through the real UI/HTTP (Playwright).   owner: Member A
+ * Doc section 4 - access decisions verified through the real UI/HTTP (Playwright).   owner: Member 3
  * Each check records role, action, expected, observed and evidence (screenshot + HTTP status +
  * persisted state) into reports/security/access_matrix.json.
  *

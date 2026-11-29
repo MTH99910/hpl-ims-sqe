@@ -1,7 +1,7 @@
 # Test completion report
 
 **Scope:** Requisition module of HPL IMS @ `549113c` — WF1 (HOD approval) and WF2 (Admin issue), as defined in `docs/01_test_basis.md`.
-**Status of this report:** 28 Nov 2026 — after the fix PRs #15 (F13) and #16 (F3+F4) were merged (`main` @ `afd3622`). Updated 29 Nov with Member B's a11y PR (branch `fix/a11y-hod-approval-screen`, fixes F20 #13), which closes the last ⟳ rows.
+**Status of this report:** 28 Nov 2026 — after the fix PRs #15 (F13) and #16 (F3+F4) were merged (`main` @ `afd3622`). Updated 29 Nov with Member 2's a11y PR (branch `fix/a11y-hod-approval-screen`, fixes F20 #13), which closes the last ⟳ rows.
 
 ## 1. What was tested — and what was not
 | Level / activity | Tested | Result |
@@ -19,15 +19,15 @@
 
 ## 2. Deviations from the plan
 * Schedule compressed to 3 days; most of the planned Fri/Sat work was done on Thu (tool-supported execution).
-* Pair group → 4 use cases instead of 6; area 3 split (3a Member B, 3b Member A).
+* Group size changed from two to three members on 29 Nov (Asad Ahmed, 24I-3057, Member 3). Ownership re-divided: one area per member, area 3 no longer split, 6 use cases (UC-05/UC-06 owned by Member 3), shared test management divided in three (test plan §3).
 * Lighthouse run through its Node API with a Playwright login (persistent profile) instead of DevTools — allowed option ("Lighthouse CI with a login script").
 * SonarQube scanner: `pysonar` instead of the scanner Docker image (network too slow); CI runner pinned to ubuntu-24.04.
 * Two measurement attempts were invalid and repeated (mutation run with the wrong interpreter; k6 cookie reset) — both kept/documented.
-* Fix PRs were opened on Saturday after Member B's commits, so that CI failed only for the intended tests. The F13 fix needed a third commit: removing the expected-fail markers exposed two latent E2E test problems (doc 14 §3.1) → new test-design rule R2/R3 in the test plan.
+* Fix PRs were opened on Saturday after Member 2's commits, so that CI failed only for the intended tests. The F13 fix needed a third commit: removing the expected-fail markers exposed two latent E2E test problems (doc 14 §3.1) → new test-design rule R2/R3 in the test plan.
 
 ## 3. Defects
 14 logged (#1–#14): **S1 × 3** (F13 stock not deducted, F3 any user can issue, F4 Admin approves / re-authorizes), **S2 × 4** (F7, F6, F14, F19), **S3 × 6**, **S4 × 1**. Pareto: error-handling 36 %, then validation / data-integrity / access-control 14 % each → 4 categories = 79 % of defects. Root-cause analyses: F13, F3 (`docs/09_rca.md`).
-**Fixed and verified (28 Nov):** F13 (#15), F3 + F4 (#16) — issues closed, `status:verified`, red→green runs linked. F20 (#13) by Member B's a11y PR (29 Nov) — UC-02 E2 passes as a normal test. Open (triaged *defer*): F7, F6, F14, F15, F16, F17, F18, F5, F19; *won't fix*: F21.
+**Fixed and verified (28 Nov):** F13 (#15), F3 + F4 (#16) — issues closed, `status:verified`, red→green runs linked. F20 (#13) by Member 2's a11y PR (29 Nov) — UC-02 E2 passes as a normal test. Open (triaged *defer*): F7, F6, F14, F15, F16, F17, F18, F5, F19; *won't fix*: F21.
 
 ## 4. Exit / release criteria — actual vs target
 | Criterion | Target | Actual 26 Nov (before fixes) | Actual 28 Nov (after #15, #16) | Met? |
@@ -57,4 +57,4 @@ Release criterion EC-1 is not met even after the three S1 fixes: **F7** can stil
 **Conditions for release:** (1) ~~merge the F13 and F3+F4 fixes~~ — **done 28 Nov** (#15, #16; green CI, issues verified); (2) fix F7 (aggregate the issued quantity per item and lock the item rows during the issue); (3) production settings (DEBUG off, secret from environment, secure cookies, CSP) and upgrade to Django 5.2 LTS; (4) F6/F19 strongly recommended. After (1)–(3) all three release criteria would be met.
 
 ## 7. Effort — estimate vs actual
-See `docs/05_estimation.md` (PERT per area; final actuals of both members added at the end).
+See `docs/05_estimation.md` (PERT per area; final actuals of Members 1 and 2 added at the end; Member 3's hours are added when logged).

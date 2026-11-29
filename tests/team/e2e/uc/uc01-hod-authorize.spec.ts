@@ -1,5 +1,5 @@
 /**
- * UC-01  HOD authorizes a pending requisition (WF1)            owner: Member A
+ * UC-01  HOD authorizes a pending requisition (WF1)            owner: Member 1
  * Preconditions: requisition pending_hod from the HOD's department; HOD logged in; ST001 stock 10.
  * Postconditions (success): status authorized, hod_approver = HOD, initiator + every Admin notified,
  *                           stock unchanged.  (failure): status still pending_hod, no notifications.

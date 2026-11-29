@@ -1,5 +1,5 @@
 /**
- * Doc section 3 - full axe-core scan (WCAG 2.0/2.1 A + AA) of each use case's key screen.   owner: Member B
+ * Doc section 3 - full axe-core scan (WCAG 2.0/2.1 A + AA) of each use case's key screen.   owner: Member 3
  * Results are written to reports/a11y/<label>/axe-<screen>.json (label = before | after).
  * The scan RECORDS violations (it does not fail the build on them); triage is in docs/16_a11y_findings.md.
  */

@@ -1,12 +1,12 @@
 # Use cases (browser end-to-end)
 
-Two use cases per member, derived from the functional requirements in `01_test_basis.md`. Every flow below — main, alternative and exception — is automated in Playwright (Chromium) in `tests/team/e2e/uc/`, and each test asserts **both** what the screen shows **and** the postconditions on the persisted records (read back with `helpers/db_state.py`: status, approver/issuer, issued quantity, stock, outward transactions, notifications).
+Two use cases per member, derived from the functional requirements in `01_test_basis.md`: UC-01/UC-03 Member 1 (M. Tahir Habib), UC-02/UC-04 Member 2 (Abdul Rehman), UC-05/UC-06 Member 3 (Asad Ahmed; UC-05 initiator creates a requisition, FR-14; UC-06 initiator revises a sent-back requisition, FR-15). Every flow below — main, alternative and exception — is automated in Playwright (Chromium) in `tests/team/e2e/uc/`, and each test asserts **both** what the screen shows **and** the postconditions on the persisted records (read back with `helpers/db_state.py`: status, approver/issuer, issued quantity, stock, outward transactions, notifications).
 
 Seeded starting data: `scripts/team/seed_team.py` (reset before every test). Password for all accounts: `Test@12345`.
 
 ---
 
-## UC-01 — HOD authorizes a pending requisition  (owner: Member A)
+## UC-01 — HOD authorizes a pending requisition  (owner: Member 1)
 **Actor:** HOD (`hod_it`) · **Requirements:** FR-01, FR-02, FR-03, FR-06 · **Rules:** BR-2, BR-3
 **Preconditions:** a requisition in `pending_hod` raised by an initiator of the HOD's department ("Pens for new IT interns batch", ST001 × 4); ST001 stock 10; HOD logged in.
 **Trigger:** the HOD opens the pending queue.
@@ -32,7 +32,7 @@ Seeded starting data: `scripts/team/seed_team.py` (reset before every test). Pas
 
 ---
 
-## UC-02 — HOD sends a requisition back for revision  (owner: Member B)
+## UC-02 — HOD sends a requisition back for revision  (owner: Member 2)
 **Actor:** HOD (`hod_it`) · **Requirements:** FR-04, FR-05, FR-06 · **Rules:** BR-2 (reason rule), BR-3
 **Preconditions:** as UC-01.
 
@@ -56,7 +56,7 @@ Seeded starting data: `scripts/team/seed_team.py` (reset before every test). Pas
 
 ---
 
-## UC-03 — Admin issues an authorized requisition in full  (owner: Member A)
+## UC-03 — Admin issues an authorized requisition in full  (owner: Member 1)
 **Actor:** Admin (`admin`) · **Requirements:** FR-07, FR-08, FR-10, FR-11, FR-12, FR-13 · **Rules:** BR-1, BR-3, BR-4
 **Preconditions:** a requisition in `authorized` ("Pens for IT helpdesk counter", ST001 × 4, stock 10); Admin logged in.
 
@@ -83,7 +83,7 @@ Seeded starting data: `scripts/team/seed_team.py` (reset before every test). Pas
 
 ---
 
-## UC-04 — Admin issues a partial quantity  (owner: Member B)
+## UC-04 — Admin issues a partial quantity  (owner: Member 2)
 **Actor:** Admin · **Requirements:** FR-09, FR-10, FR-12 · **Rules:** BR-1, BR-4
 **Preconditions:** an authorized requisition; Admin logged in.
 

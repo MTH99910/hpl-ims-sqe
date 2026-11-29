@@ -1,5 +1,5 @@
 /**
- * UC-03  Admin issues an authorized requisition in full (WF2)        owner: Member A
+ * UC-03  Admin issues an authorized requisition in full (WF2)        owner: Member 1
  * Preconditions: requisition authorized; Admin logged in; enough stock.
  * Postconditions (success): status issued, issuer = Admin, stock reduced by the issued quantity,
  *     one outward transaction per issued line, initiator notified.
