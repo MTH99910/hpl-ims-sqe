@@ -165,3 +165,5 @@ Seeded starting data: `scripts/team/seed_team.py` (reset before every test). Pas
 
 ## Results (Playwright, Chromium 136)
 All 20 use-case flows + 2 usability tasks ran: **22 passed**. On the baseline this included 3 expected failures (F13 ×2, F20 — Playwright counts an expected failure that does fail as a pass); after #15 (F13) and the a11y PR (F20) there are **no expected failures** left (29 Nov, rebased branch: full E2E 35 passed). Report: `reports/playwright/index.html`.
+
+**UC-05 / UC-06 (added 29 Nov, Member 3):** 12 more flows, one test each — UC-05 6 passed, UC-06 6 passed, no expected failures. With them the use cases cover **32 flows** (6 use cases); the full E2E suite (use cases, usability, access matrix, axe on 7 screens) is **49 passed** on `feature/uc05-uc06-initiator` (29 Nov). F22 (#28) was found by UC-06 E1; its test asserts the correct server outcome, so it passes while the defect (an editable form that can never be saved) stays open as residual risk.
