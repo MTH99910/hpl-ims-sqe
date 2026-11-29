@@ -1,5 +1,5 @@
 /**
- * UC-02  HOD sends a requisition back for revision (WF1 alternative outcome)   owner: Member B
+ * UC-02  HOD sends a requisition back for revision (WF1 alternative outcome)   owner: Member 2
  * Preconditions: requisition pending_hod from the HOD's department; HOD logged in.
  * Postconditions (success): status sent_back with comments + timestamp, initiator notified.
  *                (failure):  status still pending_hod, nothing recorded.

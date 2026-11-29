@@ -1,5 +1,5 @@
 /**
- * Doc section 3 - automated usability task tests (one per workflow).            owner: Member B
+ * Doc section 3 - automated usability task tests (one per workflow).            owner: Member 3
  *
  * UX-01 (WF1) keyboard only: reach the decision controls with Tab, choose with the arrow keys /
  *       Space (native radio-group behaviour), and submit with Enter; assert the confirmation.

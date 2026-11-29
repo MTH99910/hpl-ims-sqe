@@ -1,5 +1,5 @@
 /**
- * UC-04  Admin issues a partial quantity (WF2, FR-09)                 owner: Member B
+ * UC-04  Admin issues a partial quantity (WF2, FR-09)                 owner: Member 2
  * Preconditions: requisition authorized; Admin logged in.
  * Postconditions (success): status issued; each line's issued quantity and stock reduced by exactly
  *     that amount; outward transactions only for lines issued > 0.  (failure): nothing changes.

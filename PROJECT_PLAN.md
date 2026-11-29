@@ -8,10 +8,10 @@
 **Roles under test:** HOD and Admin. Initiator is a supporting actor used to create preconditions; Super Admin and anonymous users appear only as negative cases.
 **Baseline upstream commit:** `549113c379bd93b0090267c372f91a6dcc57e4f0` ("Update README.md")
 **Total marks:** 120 (see §15 for the rubric map)
-**Group:** 2 members (pair rules apply: area 3 is split, 4 use cases). **Deadline: Sunday 29 Nov 2026, no late submissions.** Demos the following week.
+**Group:** 3 members, Section B. **Member 1:** M. Tahir Habib (24I-3087). **Member 2:** Abdul Rehman (24I-3001). **Member 3:** Asad Ahmed (24I-3057). Group-of-three rules apply: one course area per member, area 3 is not split, and there are 6 use cases (2 per member). **Deadline: Sunday 29 Nov 2026, no late submissions.** Demos the following week.
 **Execution schedule:** §14 (3-day plan). **Integrity and evidence rules:** §18. Read §18 before doing anything else.
 
-> Conventions: **M1 / M2 / M3** in the area tables are generic labels. For this pair, **Member A** = areas 1 + 3b and **Member B** = areas 2 + 3a (see §2). "§x.y" = section of this plan. "Doc §n" = section of the course document. Each deliverable lists the **owner**, the **files** it produces and the **evidence** it leaves.
+> Conventions: **M1 / M2 / M3** are short for the three members: **M1 = Member 1, M. Tahir Habib** (area 1), **M2 = Member 2, Abdul Rehman** (area 2), **M3 = Member 3, Asad Ahmed** (area 3). See §2. "§x.y" = section of this plan. "Doc §n" = section of the course document. Each deliverable lists the **owner**, the **files** it produces and the **evidence** it leaves.
 
 ---
 
@@ -44,7 +44,7 @@ Every "suspected" item stays a hypothesis until a test shows it. A defect is log
 
 ## 1. Doc §1: System selection and test scope (System and scope: 5 marks)
 
-### 1.1 Registration and repository setup (Owner: all; done first)
+### 1.1 Registration and repository setup (Owner: M1, with M2 and M3; done first)
 1. Confirm the registration in the section's Google Sheet tab. It was due within 5 days of the announcement. **Record the evidence** (date and row screenshot) in `docs/UPSTREAM.md`. If it was late or is missing, tell the instructor now.
 1a. **The repo is fixed.** It was registered weeks ago and cannot change. Two points are recorded and justified in the test basis instead:
    - (i) **Licence:** there is no LICENSE file; the README states "educational and organizational use". This is tracked as risk PJ-3.
@@ -61,8 +61,8 @@ Every "suspected" item stays a hypothesis until a test shows it. A defect is log
 tests/team/
   unit/            # pytest-django white-box tests (M1)
   api/             # pytest + requests against the live server (M2)
-  integration/     # cross-workflow and recovery tests (M2 / M3)
-  e2e/             # Playwright (TypeScript) use-case, usability, a11y and access tests (M3, plus UCs from all)
+  integration/     # cross-workflow tests (M2) and the recovery test (M3)
+  e2e/             # Playwright (TypeScript): E2E harness, usability, a11y and access tests (M3); uc/ holds 2 use cases per member (M1, M2, M3)
   datagen/         # openapi.yaml, generator.py, generated/ (M2)
   mutation/        # Cosmic Ray config and custom operators package (M1)
   perf/            # k6 scripts, raw results, environment details (M3)
@@ -160,21 +160,22 @@ Every command is documented and scripted:
 
 ## 2. Area ownership and member responsibilities (Doc §6)
 
-| Area | Owner | Content |
-|---|---|---|
-| (1) Static analysis, white-box, mutation, CI | **M1** | SonarQube, cyclomatic complexity by hand, unit tests (100% stmt/branch), MCC + MC/DC, Cosmic Ray + custom operators, GitHub Actions gate, documented fix PR and blocked PR |
-| (2) API testing and data generation | **M2** | OpenAPI spec, generator, API/integration tests (EP, BVA, decision tables, state transitions), read-back checks, endpoint weaknesses, regeneration demo |
-| (3) Use cases, usability, a11y, security, performance | **M3** (pairs split this into 3a = use cases + usability + a11y and 3b = security + performance) | Use-case specs and Playwright automation coordination, Lighthouse/axe, ZAP, pip-audit, access matrix, k6, recovery test |
-| Test management | **Shared** | Test plan, estimates, risk register, RTM, defects/RCA/Pareto, weekly reports, completion report, AI-use record |
-| Use cases | **Each member writes and automates 2** | §9.1 |
+The group has three members, so each member owns one of the three course areas (area 3 is **not** split), each member writes and automates two use cases, and the shared test-management work is divided into three equal parts.
 
-**This group is a pair, so this is the ownership that applies.** Member A owns area 1 plus area 3b (security and performance). Member B owns area 2 plus area 3a (use cases, usability, a11y). There are **4 use cases**: UC-01..UC-04, two per member. UC-05 and UC-06 are dropped, and FR-14/FR-15 stay as supporting requirements covered by the API tests.
+| Member | Name (roll no.) | Owned area | Use cases | Share of test management |
+|---|---|---|---|---|
+| **Member 1 (M1)** | M. Tahir Habib (24I-3087) | **(1) Static analysis, white-box, mutation, CI:** SonarQube, hand-calculated cyclomatic complexity, unit tests (100% stmt/branch), MCC + MC/DC, Cosmic Ray + custom operators, GitHub Actions gate, documented fix PR and blocked PR | UC-01, UC-03 | Test plan (§4.1), estimation (§4.2), test completion report (§4.8), final PDF and zip (§13) |
+| **Member 2 (M2)** | Abdul Rehman (24I-3001) | **(2) API testing and data generation:** OpenAPI spec, generator, API/integration tests (EP, BVA, decision tables, state transitions), read-back and cross-workflow checks, endpoint weaknesses, regeneration demo | UC-02, UC-04 | Traceability matrix and requirements coverage (§4.5), defect management, RCA and Pareto (§4.6) |
+| **Member 3 (M3)** | Asad Ahmed (24I-3057) | **(3) Use cases, usability, accessibility, security, performance:** use-case specification format and the Playwright E2E harness, usability task and keyboard tests, Lighthouse/axe and the fixed screen, access matrix, ZAP, control review, pip-audit, k6 runs, recovery test | UC-05, UC-06 | Risk register and exit criteria (§4.3, §4.4), weekly progress reports and GQM (§4.7), AI-use record (§12) |
+
+- Each member also writes their own rows in the AI-use record and logs their own actual hours for the estimation comparison.
+- Each member reviews the other members' shared documents before submission, so all three can explain every component in the viva (§16).
 
 **The PDF states, and the viva checks:** "Each member owns at least one area and is examined on it" and "Every member commits their own work; commit history is checked in the viva."
-- If one person does all the work, the partner's area and the history will be challenged in the demo.
-- Never commit under the partner's name or identity. That counts as fabricated evidence.
-- The area table in the PDF must reflect who actually did what.
-- At minimum, the partner must study their owned area deeply enough to re-run and defend it. Ideally they also make their own commits for it.
+- Each member commits the work of their own area from their own GitHub account and identity.
+- Never commit under another member's name or identity. That counts as fabricated evidence.
+- The area table in the PDF must match this division and the commit history.
+- Each member must be able to re-run and defend every test in their owned area.
 
 **Commit rule:** each member commits their own work from their own GitHub account and identity. Shared documents are edited through PRs with the author in the commit. No shared accounts.
 
@@ -208,13 +209,13 @@ Every command is documented and scripted:
 
 ---
 
-## 4. Doc §2: Test plan and test management (Test plan, estimation and traceability: 7 marks; Risk register and exit criteria: 5 marks) [Shared]
+## 4. Doc §2: Test plan and test management (Test plan, estimation and traceability: 7 marks; Risk register and exit criteria: 5 marks) [Shared: M1 §4.1, §4.2, §4.8; M2 §4.5, §4.6; M3 §4.3, §4.4, §4.7]
 
-### 4.1 Test plan → `docs/04_test_plan.md` (living; version table at the top, updated weekly)
+### 4.1 Test plan → `docs/04_test_plan.md` (living; version table at the top, updated weekly) [M1]
 Sections, following the structure of ISO/IEC/IEEE 29119-3:
 1. **Scope:** items and features to be tested and not to be tested (from §1.5).
 2. **Approach by risk level:** the table from §4.3 shows how each risk level maps to techniques and depth.
-3. **Roles:** M1/M2/M3 per §2; test manager rotates weekly (for the reports).
+3. **Roles:** M1 (area 1), M2 (area 2), M3 (area 3), use cases and shared documents as in §2.
 4. **Environment:** OS, CPU and RAM of each machine, Python 3.12, Django version (locked), Chromium version, Node LTS, Docker. CI: `ubuntu-latest`. Recorded in `docs/tool_versions.md`.
 5. **Test data:** synthetic data only (`seed_team.py`) plus generator output (§7). No real personal data.
 6. **Schedule:** §14.
@@ -225,12 +226,12 @@ Sections, following the structure of ISO/IEC/IEEE 29119-3:
 11. **Risks:** a link to the risk register.
 12. **Deliverables:** the list in §13.
 
-### 4.2 Estimation → `docs/05_estimation.md`
+### 4.2 Estimation → `docs/05_estimation.md` [M1]
 - A three-point (PERT) estimate **per area**: E = (O + 4M + P) / 6, σ = (P − O) / 6. Areas: setup and scope, static analysis, unit and MCC, mutation, CI, OpenAPI and generator, API tests, use cases and E2E, usability and a11y, security, performance and recovery, test management and reporting.
-- Each member logs actual hours in `docs/effort_log.csv` (date, member, area, hours, note).
+- Each member (M1, M2, M3) logs their own actual hours in `docs/effort_log.csv` (date, member, area, hours, note).
 - At the end: a table of estimate vs actual, variance %, and an explanation of the largest deviations.
 
-### 4.3 Risk register → `docs/06_risk_register.md` (8+ product risks, 2+ project risks, 5×5 matrix)
+### 4.3 Risk register → `docs/06_risk_register.md` (8+ product risks, 2+ project risks, 5×5 matrix) [M3]
 Score = Likelihood (1–5) × Impact (1–5). Levels: **High ≥ 15, Medium 8–14, Low ≤ 7**.
 
 | ID | Risk | L | I | Score | Technique and depth |
@@ -245,7 +246,7 @@ Score = Likelihood (1–5) × Impact (1–5). Levels: **High ≥ 15, Medium 8–
 | PR-8 | Session or configuration weaknesses: DEBUG pages leak information, insecure cookies (F8) | 3 | 3 | 9 M | ZAP passive scan, configuration review, pip-audit; **standard** |
 | PR-9 | Approval or issue screen too slow under concurrent use (SQLite locking) | 2 | 3 | 6 L | k6 at 1 and 5 VUs; **light** |
 | PR-10 | Notifications missing or duplicated | 2 | 2 | 4 L | API read-back assertions; **light** |
-| PJ-1 | Workload carried by one member; uneven commit history; partner unable to defend their area in the demo | 5 | 4 | 20 H | Truthful ownership table; partner briefing and rehearsal; no commits under the partner's identity |
+| PJ-1 | Uneven workload or commit history across the three members; a member unable to defend their area in the demo | 5 | 4 | 20 H | One area per member (§2); each member commits their own work; cross-review of shared documents; viva rehearsal for all three; no commits under another member's identity |
 | PJ-4 | Schedule: 3 days to the hard deadline (no late submissions) | 5 | 5 | 25 H | 3-day plan (§14), scope cut line, submit early on Sunday |
 | PJ-2 | Tool and infrastructure problems: SonarQube in CI, ZAP, Lighthouse login, Python 3.14 too new for Django 4.2 | 4 | 3 | 12 M | Day-0 setup with `uv` Python 3.12 and Docker images (k6, sonar-scanner, ZAP); documented fallbacks |
 | PJ-3 | Repository licence unclear (F1); repo cannot be changed | 2 | 4 | 8 M | Record the README's licence statement and justification in the test basis |
@@ -253,7 +254,7 @@ Score = Likelihood (1–5) × Impact (1–5). Levels: **High ≥ 15, Medium 8–
 - A 5×5 heat-map figure (`docs/figures/risk_matrix.png`, generated by a script) shows the risk IDs placed in cells.
 - Each risk links to the test cases (RTM), defects (GitHub issue numbers) and findings. **Residual risk** is assessed in the completion report.
 
-### 4.4 Exit criteria (measurable; also used as the release criteria in the final report)
+### 4.4 Exit criteria (measurable; also used as the release criteria in the final report) [M3]
 | ID | Criterion | Target | Tied to | Type |
 |---|---|---|---|---|
 | **EC-1** | Access-control and stock-integrity defects | **0 open Critical/High** defects for PR-1/PR-2/PR-3 (fixed and verified by a re-run) | PR-1, PR-2, PR-3 (highest) | Security / functional |
@@ -264,12 +265,12 @@ Score = Likelihood (1–5) × Impact (1–5). Levels: **High ≥ 15, Medium 8–
 
 **Release criteria for the final PDF:** EC-1, EC-2 and EC-3, shown as actual vs target.
 
-### 4.5 Traceability matrix → `docs/07_rtm.csv` (+ a rendered table in the PDF)
+### 4.5 Traceability matrix → `docs/07_rtm.csv` (+ a rendered table in the PDF) [M2]
 Columns: Req/BR ID → risk ID → technique → test case IDs (unit / API / E2E / security / perf) → automated test file::name → latest result → defect IDs.
 - Test IDs follow the pattern `UT-xx`, `API-xx`, `E2E-UCn-x`, `SEC-xx`, `PERF-xx`, `REC-xx`. Each pytest and Playwright test name contains its ID, so the matrix can be checked against the code.
 - A script `scripts/team/rtm_check.py` parses the JUnit XML results and fails if an FR/BR has no passing test. It outputs **requirements coverage %**.
 
-### 4.6 Defect management → GitHub Issues
+### 4.6 Defect management → GitHub Issues [M2]
 - Issue template `defect.yml` with fields: steps, expected, actual, evidence link (CI run, Playwright trace, screenshot), environment, linked risk, linked test ID.
 - Labels: `severity:S1-critical … S4-low`, `priority:P1 … P4`, `status:new / triaged / in-progress / fixed / verified / reopened / closed`, `triage:fix / defer / wont-fix / duplicate / not-a-bug`, and category labels for the Pareto chart: `cat:access-control`, `cat:validation`, `cat:data-integrity`, `cat:error-handling`, `cat:security-config`, `cat:accessibility`, `cat:docs-mismatch`, `cat:performance`.
 - Lifecycle: new → triaged (in the weekly triage meeting; decision recorded as a comment) → in-progress → fixed (linked PR) → verified (test green) → closed. A reopen is counted.
@@ -277,7 +278,7 @@ Columns: Req/BR ID → risk ID → technique → test case IDs (unit / API / E2E
 - **Pareto by category:** `scripts/team/export_issues.py` (`gh api` → CSV) and `pareto.py` (matplotlib: bar chart sorted by count plus a cumulative-percentage line) → `docs/figures/pareto.png`, with a short interpretation (roughly 80/20).
 - Every API, accessibility, security and performance finding records **root cause, severity, risk ID and fix** (required in the PDF, Doc §6).
 
-### 4.7 Weekly progress reports → `docs/weekly/week-N.md` (one per week, committed on the same day each week)
+### 4.7 Weekly progress reports → `docs/weekly/week-N.md` (one per week, committed on the same day each week) [M3]
 - Planned vs actual tasks, burn-down of planned test cases (designed / automated / passing), effort vs estimate.
 - **Control actions** (e.g. "Lighthouse login failed → switch to puppeteerScript; reassign 4 h from perf to a11y").
 - **GQM:** Goal = "Assess release readiness of the Requisition WF1/WF2 from the tester's viewpoint."
@@ -286,7 +287,7 @@ Columns: Req/BR ID → risk ID → technique → test case IDs (unit / API / E2E
   - Q3 "How effective are the fixes?" → **reopen rate** = reopened / fixed.
   - Each week's values go in a trend table and are interpreted in context (for example, "density rose because the API suite started, not because quality fell").
 
-### 4.8 Test completion report → `docs/10_completion_report.md`
+### 4.8 Test completion report → `docs/10_completion_report.md` [M1]
 Contents: what was tested and what was not (with reasons), deviations from the plan, open defects (with triage), **residual risk per risk ID** (scored again after testing), exit-criteria status (actual vs target), the estimation comparison, and a **release or hold recommendation** based on the evidence. If the access-control defects are still open, the recommendation is HOLD.
 
 ---
@@ -445,21 +446,21 @@ Jobs (each one is a required status check):
 
 ---
 
-## 9. Use cases, usability and accessibility [Owner: M3; use cases: every member]
+## 9. Use cases, usability and accessibility [Owner: M3; use cases: 2 per member]
 
 ### 9.1 Use-case specification (3 marks) and automation (6 marks) → `docs/15_use_cases.md`, `tests/team/e2e/uc/`
-Two use cases per member (6 for a group of three). Each one has: ID, actor, related FR/BR, preconditions, trigger, main success flow, **≥ 2 alternative flows**, **≥ 2 exception flows**, postconditions (success and failure).
+Two use cases per member, 6 in total. Each one has: ID, actor, related FR/BR, preconditions, trigger, main success flow, **≥ 2 alternative flows**, **≥ 2 exception flows**, postconditions (success and failure).
 
 | UC | Owner | Title | Alternative flows (examples) | Exception flows (examples) |
 |---|---|---|---|---|
 | UC-01 | M1 | HOD authorizes a requisition | A1 approve with notes; A2 open from the notification link instead of the dashboard | E1 requisition from another department → not listed, direct URL 404; E2 already actioned by another HOD → 404 / not listed |
-| UC-02 | M1 | HOD sends a requisition back for revision (main: choose *Send back*, enter comments, submit → `sent_back`) | A1 HOD switches to *Reject* with a reason instead (→ `rejected`); A2 HOD changes their choice of action (Authorize → Send back) before submitting | E1 send back without comments → error, status unchanged; E2 reject without a reason → error, status unchanged |
-| UC-03 | M2 | Admin issues an authorized requisition in full (main: dashboard → Issue → defaults → submit) | A1 open from the requisition detail page / notification; A2 multi-line requisition issued in one submit | E1 quantity > stock → error, nothing persisted; E2 requisition already issued (another tab) → 404, no duplicate |
+| UC-02 | M2 | HOD sends a requisition back for revision (main: choose *Send back*, enter comments, submit → `sent_back`) | A1 HOD switches to *Reject* with a reason instead (→ `rejected`); A2 HOD changes their choice of action (Authorize → Send back) before submitting | E1 send back without comments → error, status unchanged; E2 reject without a reason → error, status unchanged |
+| UC-03 | M1 | Admin issues an authorized requisition in full (main: dashboard → Issue → defaults → submit) | A1 open from the requisition detail page / notification; A2 multi-line requisition issued in one submit | E1 quantity > stock → error, nothing persisted; E2 requisition already issued (another tab) → 404, no duplicate |
 | UC-04 | M2 | Admin issues a partial quantity (main: issue less than requested on one line → `issued`, line shows "Partial") | A1 issue 0 on one line and full on another (no transaction for the 0 line); A2 stock lower than requested, so issue exactly the available stock | E1 quantity > requested → error; E2 negative quantity → error |
-| ~~UC-05~~ | — | *Dropped (pair group: 2 UCs × 2 members = 4).* | | |
-| ~~UC-06~~ | — | *Dropped.* | | |
+| UC-05 | M3 | Initiator creates a requisition (FR-14; main: create screen → purpose ≥ 10 characters, one item, qty ≥ 1 → submit → `pending_hod`, the department's HODs are notified) | A1 several line items in one requisition; A2 remove a line before submitting | E1 purpose shorter than 10 characters → error, nothing persisted; E2 quantity 0 → error, nothing persisted |
+| UC-06 | M3 | Initiator revises a sent-back requisition (FR-15; main: open the `sent_back` requisition → change purpose/quantity → resubmit → `pending_hod`, send-back data cleared, HODs notified again) | A1 revise only the quantities; A2 add a line item while revising | E1 try to modify a requisition that is not `sent_back` (e.g. `authorized`) → refused, unchanged; E2 resubmit with an invalid value (purpose too short) → error, status stays `sent_back` |
 
-**Pair assignment:** Member A owns UC-01 and UC-03. Member B owns UC-02 and UC-04. The "Owner" column above (M1/M2) is superseded by this assignment.
+**Assignment:** Member 1 (M. Tahir Habib) owns UC-01 and UC-03. Member 2 (Abdul Rehman) owns UC-02 and UC-04. Member 3 (Asad Ahmed) owns UC-05 and UC-06 and the shared E2E harness (page objects, global setup, logins) that all six use.
 
 - **Every flow** (main, alternative and exception) is automated in **Playwright with Chromium**. Each test asserts **the result shown in the UI** (message text, status badge) **and the postconditions**: read back through the JSON API or a DB check helper (status, stock, transactions, notifications).
 - Page Object Model (`tests/team/e2e/pages/`), a global setup that resets and seeds the DB, and per-role `storageState` logins.
@@ -533,7 +534,7 @@ All work runs on the local copy only, with synthetic data and test accounts. Pen
 
 ---
 
-## 12. AI-use record and academic integrity (Doc §7; viva 20 marks) [Shared]
+## 12. AI-use record and academic integrity (Doc §7; viva 20 marks) [Shared: M3 keeps the file; each member writes their own rows]
 - `docs/19_ai_use_record.md` is a table with: date, member, **tool** (e.g. Claude Code / Opus 5.5), **purpose**, **output** (file or commit), **what we checked or changed** (e.g. "verified every FR against `views.py`; corrected the BVA values; rewrote the RCA in our own words").
 - **Keep prompts:** `docs/ai_prompts/` stores the exact prompts and session exports, **including the session that produced this plan**.
 - Rules: every AI output is reviewed and each member must be able to explain it. No fabricated or edited evidence: reports, CI runs and screenshots come from real runs, and links point to the actual GitHub Actions runs. Nothing is copied from other groups or online sources. If another section uses the same repository, the work stays independent; keep the design history (dated commits) to show originality.
@@ -551,8 +552,8 @@ All work runs on the local copy only, with synthetic data and test accounts. Pen
 - [ ] The documented change (fix PR) and the blocked PR (links in `docs/14_ci_gate.md`)
 - [ ] The `.git` folder **inside the zip**, so the history is kept
 
-### 13.2 PDF report (`Project_<Roll1>_<Roll2>_<Roll3>_<Section>.pdf`) chapters
-1. Title, members, roll numbers, section, **public GitHub link**, **area ownership table**
+### 13.2 PDF report (`Project_24I-3087_24I-3001_24I-3057_B.pdf`) chapters [assembled by M1]
+1. Title, the three members and roll numbers (24I-3087, 24I-3001, 24I-3057), section B, **public GitHub link**, **area ownership table** (§2)
 2. System and scope (§1): repo, licence, commit, workflows, FRs, BRs, roles, shared records, test basis
 3. Static analysis and cyclomatic complexity (§3)
 4. Test management: test plan, estimation (estimate vs actual), **risk register and matrix**, exit criteria, **traceability table** and requirements coverage
@@ -571,7 +572,7 @@ All work runs on the local copy only, with synthetic data and test accounts. Pen
 17. **AI-use record**
 18. **Evidence links** appendix: CI runs, PRs, issues, reports
 
-### 13.3 Zip: `Project_<Roll1>_<Roll2>_<Roll3>_<Section>.zip` (pairs leave out the third roll number). Build it by making a **fresh `git clone`** of the team repo (which includes `.git`, and has no `.venv`, `node_modules` or local DBs) and zipping that folder. Do **not** use `git archive`, because it leaves out `.git`. Before submitting, unzip it on a clean machine or in a container, then run the install, `reset_db.sh` and the test suites to verify.
+### 13.3 Zip: `Project_24I-3087_24I-3001_24I-3057_B.zip` (the PDF is `Project_24I-3087_24I-3001_24I-3057_B.pdf`). Owner: M1. Build it by making a **fresh `git clone`** of the team repo (which includes `.git`, and has no `.venv`, `node_modules` or local DBs) and zipping that folder. Do **not** use `git archive`, because it leaves out `.git`. Before submitting, unzip it on a clean machine or in a container, then run the install, `reset_db.sh` and the test suites to verify.
 
 ---
 
@@ -602,7 +603,7 @@ Rule for every block: **Claude drafts the code or docs → you read them, run th
 ### Day 2: Sat 28 Nov (about 12 h): E2E, a11y, security, perf, CI gate
 | # | Task | Claude | You |
 |---|---|---|---|
-| 2.1 | Playwright: 4 UCs (all flows), UX-01 keyboard, UX-02 error-then-correct, access matrix SEC-01..06, axe scans | write | run; Playwright HTML report |
+| 2.1 | Playwright: 6 UCs (all flows: UC-01/03 by M1, UC-02/04 by M2, UC-05/06 by M3), UX-01 keyboard, UX-02 error-then-correct, access matrix SEC-01..06, axe scans (M3) | write | each member runs their own UCs; Playwright HTML report |
 | 2.2 | Lighthouse (DevTools while logged in, which is the simplest option and allowed) on the 2 key screens | — | **you run it in Chrome DevTools**, save the HTML reports and screenshots |
 | 2.3 | Fix the HOD approval screen (a11y) → re-run axe and Lighthouse **after** | write the fix | re-run Lighthouse yourself; before/after table |
 | 2.4 | ZAP passive while Playwright runs WF1/WF2; cookie and role-check review; pip-audit | config, commands | **run ZAP yourself**, export the report, screenshot the alerts |
@@ -617,13 +618,13 @@ Rule for every block: **Claude drafts the code or docs → you read them, run th
 | 3.1 | RCA (5 Whys + fishbone) ×2, Pareto from GitHub Issues, defect triage | draft and scripts | review, rewrite in your own words |
 | 3.2 | RTM final and requirements coverage; GQM metrics; progress reports; completion report with residual risk and release/hold | draft | review; fill in **real** actual effort |
 | 3.3 | AI-use record (tool, purpose, output, what you checked or changed) and prompts export | template | **you fill in what you checked**: it must be true |
-| 3.4 | PDF assembly; file names `Project_<Roll1>_<Roll2>_<Section>` | draft structure | final read-through, export the PDF |
+| 3.4 | PDF assembly; file names `Project_24I-3087_24I-3001_24I-3057_B` | draft structure | final read-through by all three members, export the PDF |
 | 3.5 | Zip a fresh clone with `.git`; verify that it unpacks and runs | commands | run, **submit before the deadline** |
 
 ### Progress reports (honest version)
 The PDF asks for weekly progress against the plan. Write them **truthfully** for the real period:
 - **Week 1 (16–22 Nov):** selection and registration, which is what actually happened.
-- **Week 2 (23–29 Nov):** this execution, with day-level entries, planned vs actual, and control actions (e.g. "scope compressed to a 3-day plan; one member carrying the work").
+- **Week 2 (23–29 Nov):** this execution, with day-level entries per member, planned vs actual, and control actions (e.g. "scope compressed to a 3-day plan").
 
 Do not invent activity for weeks that did not happen. Fabricated monitoring records count as fabricated evidence.
 
@@ -656,7 +657,7 @@ Do not invent activity for weeks that did not happen. Fabricated monitoring reco
 ---
 
 ## 16. Viva preparation
-- Each member can **re-run any test in their area** with a single command (`make test-unit`, `make test-api`, `npx playwright test uc/UC-01`, `k6 run …`) and explain every assertion.
+- Each member can **re-run any test in their area** with a single command and explain every assertion: M1 `make test-unit` and the mutation run; M2 `make test-api` and the generator; M3 `npx playwright test usability a11y security`, `k6 run …` and the recovery test. Each member also re-runs their own two use cases (`npx playwright test uc/uc01` …).
 - **Live-task drills** (rehearse at least 3): for each drill, predict the failing tests and the gate that fails, make the change, run it, and compare the result with the prediction.
   1. Business-rule change: "issue quantity may not exceed 50 per line" or "purpose minLength 20". Update the spec, regenerate, update the code, check which unit, API and mutation results change.
   2. "An HOD cannot approve their own requisition" (a new condition in BR-2): extend the decision table, MCC and MC/DC, and the API tests.
@@ -716,5 +717,5 @@ An agent with no involvement in writing this plan audited it against the course 
    Code is kept deliberately simple: no clever abstractions you could not defend. `docs/viva_cheatsheet.md` is written **by you**, from your understanding.
 3. **Plagiarism.** Another section may have chosen the same repo, so the analysis must be specific to *your* observations: your run outputs, your numbers, your screenshots, your wording. Rewrite AI-drafted prose in your own words before committing. Generic text is the most likely to match another group. Plagiarism in one component gives zero for the whole project.
 4. **AI-use record.** Disclose truthfully: tool = Claude Code (Claude Opus 5.5); purpose per component; output; what you checked or changed. Keep the prompts. Note that disclosure does **not** excuse similarity, so points 2 and 3 still apply.
-5. **No fabricated or edited evidence.** Only real runs, real timestamps and real CI links. Never back-date commits. Never commit as your partner.
-6. **Partner.** The demo examines each member on their owned area (§2). Your partner must be able to re-run and explain area 2 + 3a (or whatever ownership you truthfully record). Brief them before the demo.
+5. **No fabricated or edited evidence.** Only real runs, real timestamps and real CI links. Never back-date commits. Never commit as another member.
+6. **Members.** The demo examines each member on their owned area (§2): Member 1 on area 1, Member 2 on area 2, Member 3 on area 3. Each member must be able to re-run and explain their area and their two use cases. Rehearse together before the demo.

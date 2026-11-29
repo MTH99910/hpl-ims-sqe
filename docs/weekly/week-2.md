@@ -21,23 +21,23 @@ Reported per day because all execution happened in this week. Planned = `docs/04
 | Mutation run reported 0 survivors | false confidence | traced to the wrong interpreter; fixed; added `cosmic-ray baseline` to CI |
 | First k6 run 98 % failures | invalid measurement | traced to k6 cookie reset; fixed (`noCookiesReset`), re-ran all 4 runs, kept the invalid attempt with explanation |
 | CI E2E failed on ubuntu-latest (26.04) | e2e gate red | pinned runners to ubuntu-24.04 |
-| Workload carried by one machine (risk PJ-1) | partner's areas at risk | work split: handover package for Member B (areas 2 + 3a), private shared notes |
+| Workload carried by one machine (risk PJ-1) | Member 2's areas at risk | work split: handover package for Member 2 (areas 2 + 3a), private shared notes |
 
 ## Fri 27 Nov
 | Planned for the day | Actual | Status |
 |---|---|---|
-| Member B: setup on own machine, commit areas 2 + 3a | done on Windows 11; all numbers re-verified before commit; CI on `main` fully green for the first time | ✔ |
-| Member B: generated login cases, harness check | 164/164 generated cases executed; API harness fix (GETs followed redirects) → 181 + 38 | ✔ |
-| Member B: a11y fix + after-scan, findings doc (planned as a PR) | patch applied on `fix/a11y-hod-approval-screen`; after-reports regenerated on B's machine (HOD approval: Lighthouse a11y 92 → 100, axe 3 → 0); full E2E 35 passed; `docs/16` written — PR **not opened** (waited for the fix PRs, see Sat) | ◐ local only |
-| Member B: regeneration demo | prediction written first; local run = prediction (170 cases, 6 failing tests); `docs/12` §4 with real results | ◐ PR pending |
+| Member 2: setup on own machine, commit areas 2 + 3a | done on Windows 11; all numbers re-verified before commit; CI on `main` fully green for the first time | ✔ |
+| Member 2: generated login cases, harness check | 164/164 generated cases executed; API harness fix (GETs followed redirects) → 181 + 38 | ✔ |
+| Member 2: a11y fix + after-scan, findings doc (planned as a PR) | patch applied on `fix/a11y-hod-approval-screen`; after-reports regenerated on Member 2's machine (HOD approval: Lighthouse a11y 92 → 100, axe 3 → 0); full E2E 35 passed; `docs/16` written — PR **not opened** (waited for the fix PRs, see Sat) | ◐ local only |
+| Member 2: regeneration demo | prediction written first; local run = prediction (170 cases, 6 failing tests); `docs/12` §4 with real results | ◐ PR pending |
 
-**Problems and control actions (Member B)**
+**Problems and control actions (Member 2)**
 
 | Problem | Effect | Control action |
 |---|---|---|
-| No Python 3.12, no WSL distro, no `gh` on B's Windows machine | setup different from the handover's WSL path | native Windows with uv-managed Python 3.12; pushes and PRs through GitHub Desktop / web |
+| No Python 3.12, no WSL distro, no `gh` on Member 2's Windows machine | setup different from the handover's WSL path | native Windows with uv-managed Python 3.12; pushes and PRs through GitHub Desktop / web |
 | `requests.Session.get()` silently followed redirects in the API harness | GET assertions and the coverage log saw the final page's status, not the endpoint's | fixed once in `ApiClient.get()`; whole suite re-run (pass/xfail split of existing tests unchanged) |
-| Full E2E run overwrote Member A's committed security screenshots | risk of committing changed evidence that is not B's | restored with `git checkout` before every commit |
+| Full E2E run overwrote Member 1's committed security screenshots | risk of committing changed evidence that is not Member 2's | restored with `git checkout` before every commit |
 
 ## Sat 28 Nov
 | Planned for the day | Actual | Status |
@@ -52,17 +52,17 @@ Reported per day because all execution happened in this week. Planned = `docs/04
 | Problem | Effect | Control action |
 |---|---|---|
 | F13 fix commit still red in `e2e` | PR could not be merged | two latent UC-03 test problems that the expected-fail marker had hidden (ambiguous locator; oracle taken from defective behaviour) — corrected in a separate commit; new test-design rules R2/R3 in the test plan |
-| Branch protection now applies to documentation too | no direct pushes to `main` | all remaining changes (docs, Member B's a11y and regeneration PRs) go through PRs |
+| Branch protection now applies to documentation too | no direct pushes to `main` | all remaining changes (docs, Member 2's a11y and regeneration PRs) go through PRs |
 
 ## Sun 29 Nov
 | Planned for the day | Actual | Status |
 |---|---|---|
-| Member B: rebase the a11y branch on the fixed `main`, re-run, PR "Fixes #13" | rebased on `009cc3c`; full E2E **35 passed, 0 expected failures** (F13/F3/F4 fixed by #15/#16, F20 by this PR); axe re-scan identical to the committed after-reports; PR opened with the post-fix numbers in docs 05, 10, 12 and this report | ✔ |
-| Member B: post-fix API numbers | API 186 passed + 30 xfailed, recovery 2 + 1, status codes 27/27 (+1 blocked, F6 family) — equal to Member A's numbers | ✔ |
-| Member B: regeneration demo PR | rebased; pushed in two steps so CI shows both gates (stale data, then failing API tests); left open | ✔ |
-| Member B: effort actuals | reconstructed from session timeline and commits (docs 05) | ✔ |
+| Member 2: rebase the a11y branch on the fixed `main`, re-run, PR "Fixes #13" | rebased on `009cc3c`; full E2E **35 passed, 0 expected failures** (F13/F3/F4 fixed by #15/#16, F20 by this PR); axe re-scan identical to the committed after-reports; PR opened with the post-fix numbers in docs 05, 10, 12 and this report | ✔ |
+| Member 2: post-fix API numbers | API 186 passed + 30 xfailed, recovery 2 + 1, status codes 27/27 (+1 blocked, F6 family) — equal to Member 1's numbers | ✔ |
+| Member 2: regeneration demo PR | rebased; pushed in two steps so CI shows both gates (stale data, then failing API tests); left open | ✔ |
+| Member 2: effort actuals | reconstructed from session timeline and commits (docs 05) | ✔ |
 
-**Problems and control actions (Member B)**
+**Problems and control actions (Member 2)**
 
 | Problem | Effect | Control action |
 |---|---|---|

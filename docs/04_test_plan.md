@@ -5,6 +5,7 @@
 | 1.0 | 2026-11-26 | Initial plan (scope, approach, criteria) |
 | 1.1 | 2026-11-26 | After first execution: F13 added as highest-severity defect; mutation threshold set to 95 % from measured run 1 (95.3 %); pair-group ownership |
 | 1.2 | 2026-11-28 | Test-design rules R1–R3 added (from RCA-1 and the F13 fix PR); CI runner corrected to ubuntu-24.04; schedule actuals |
+| 1.3 | 2026-11-29 | Group of three: Asad Ahmed (24I-3057) joins as Member 3; one area per member, 6 use cases, shared test management divided in three (§3) |
 
 ## 1. Scope
 **Test items:** HPL IMS at upstream commit `549113c` — requisition app, inventory Item/Transaction/Location models, core User role logic and Notification, and the HTTP endpoints of WF1/WF2 (test basis §7).
@@ -28,10 +29,17 @@ Test levels: **unit** (pytest-django, white-box) → **API/integration** (pytest
 ## 3. Roles
 | Role | Member |
 |---|---|
-| Area 1 — static analysis, white-box, mutation, CI; area 3b — security, performance (and recovery) | **Member A** |
-| Area 2 — API testing and data generation; area 3a — use cases UC-02/UC-04, usability, accessibility | **Member B** |
-| Use cases UC-01, UC-03 | Member A |
-| Test management (plan, risks, RTM, defects, reports) | shared |
+| Area 1 — static analysis, white-box, mutation, CI quality gate | **Member 1** — M. Tahir Habib (24I-3087) |
+| Area 2 — API testing and automated test-data generation | **Member 2** — Abdul Rehman (24I-3001) |
+| Area 3 — use cases (specification format, E2E harness), usability, accessibility, security, performance and recovery | **Member 3** — Asad Ahmed (24I-3057) |
+| Use cases UC-01, UC-03 | Member 1 |
+| Use cases UC-02, UC-04 | Member 2 |
+| Use cases UC-05, UC-06 | Member 3 |
+| Test management — test plan, estimation, completion report, PDF and zip | Member 1 |
+| Test management — traceability matrix, defects, RCA and Pareto | Member 2 |
+| Test management — risk register and exit criteria, progress reports and GQM, AI-use record | Member 3 |
+
+Each member writes their own AI-use rows and logs their own actual hours, and reviews the other members' shared documents before submission.
 
 ## 4. Environment
 Linux (CachyOS, kernel 7.3), 12 CPU threads, 30 GB RAM; Python 3.12.16, Django 4.2.30, SQLite; Node 26.13.1, Playwright 1.52.0 with Chromium 136; SonarQube Community 26.11 (Docker); Grafana k6 1.0.0; OWASP ZAP (Docker); CI on GitHub Actions `ubuntu-24.04` (pinned; see doc 14). Exact versions: `docs/tool_versions.md`, `requirements-lock.txt`, `tests/team/e2e/package-lock.json`.
@@ -43,9 +51,9 @@ Synthetic only. `scripts/team/seed_team.py` (fixed values, no randomness) → `g
 | Day | Planned | Actual |
 |---|---|---|
 | Thu 26 Nov | setup, test basis, plan, risks, SonarQube baseline | setup, test basis, unit suite (100 %), generator + API suite, mutation (2 runs), Sonar (2 runs), E2E suite, k6 — far ahead of plan because work was automated end-to-end |
-| Fri 27 Nov | unit, API, generator, mutation, CI | Member B: Windows setup, re-verified and committed area 2 + 3a files, executed the generated login cases, fixed the API harness (GET followed redirects), a11y fix + regeneration demo branches prepared. CI on `main` fully green for the first time (`4d30401`). |
+| Fri 27 Nov | unit, API, generator, mutation, CI | Member 2: Windows setup, re-verified and committed area 2 + 3a files, executed the generated login cases, fixed the API harness (GET followed redirects), a11y fix + regeneration demo branches prepared. CI on `main` fully green for the first time (`4d30401`). |
 | Sat 28 Nov | E2E, a11y, security, perf, CI gate | branch protection enabled; fix PRs #15 (F13) and #16 (F3+F4) red → green → merged; blocked PR #17; issues #1–#3 verified; GitHub evidence captured; reports updated. E2E/a11y/security/perf had already been executed on Thu. |
-| Sun 29 Nov | reports, package, submit | Member B: a11y fix PR #20 merged (F20 verified), regeneration demo PRs #21 (closed) / #22 (open, red as predicted), docs audit PR #23. Member A: cover, final actuals, packaging script (PR #19), final audit against the course document (PR #24), PDF + zip built from a fresh clone. |
+| Sun 29 Nov | reports, package, submit | Member 2: a11y fix PR #20 merged (F20 verified), regeneration demo PRs #21 (closed) / #22 (open, red as predicted), docs audit PR #23. Member 1: cover, final actuals, packaging script (PR #19), final audit against the course document (PR #24), PDF + zip built from a fresh clone. |
 
 ## 7. Entry criteria
 * Baseline reproducible from the documented commands (`docs/02_setup.md`) — **met** (26 Nov).

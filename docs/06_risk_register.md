@@ -22,7 +22,7 @@ The level decides the techniques and the depth of testing (right-hand columns). 
 
 | ID | Risk | L | I | Score | Level | Mitigation / control |
 |---|---|---|---|---|---|---|
-| PJ-1 | Workload carried by one member; the partner must still defend their area in the demo | 5 | 4 | 20 | **High** | Clear area ownership (doc 2 / report), partner commits and rehearses areas 2 + 3a, viva cheat-sheet |
+| PJ-1 | Uneven workload or commit history across the three members; a member cannot defend their area in the demo | 5 | 4 | 20 | **High** | One area per member (test plan §3, report cover); each member commits their own work; shared documents cross-reviewed; all three rehearse the viva, viva cheat-sheet |
 | PJ-2 | Tooling problems (slow network ≈ 260 KB/s, SonarQube in CI, ZAP proxying, Python 3.14 too new for Django 4.2) | 4 | 3 | 12 | Medium | uv-managed Python 3.12; SonarQube via local container + pysonar; manual Chromium install; Lighthouse via Node API |
 | PJ-3 | Repository has no LICENSE file; repository cannot be changed | 2 | 4 | 8 | Medium | README states educational use; recorded in UPSTREAM.md and the test basis |
 | PJ-4 | Only 3 days to a hard deadline | 5 | 5 | 25 | **High** | 3-day plan with a scope cut line; automate everything; submit early on Sunday |

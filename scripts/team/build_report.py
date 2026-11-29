@@ -1,8 +1,9 @@
 #!/usr/bin/env python
 """Assemble the final PDF report from docs/*.md (single source of truth) and print it with Chromium.
 
-    python scripts/team/build_report.py --out Project_<Roll1>_<Roll2>_<Section>.pdf \
-        --set MEMBER_A_NAME="..." --set ROLL_A=23I-0001 --set MEMBER_B_NAME="..." --set ROLL_B=23I-0002 --set SECTION=A
+    python scripts/team/build_report.py --out Project_<Roll1>_<Roll2>_<Roll3>_<Section>.pdf \
+        --set MEMBER_1_NAME="..." --set ROLL_1=23I-0001 --set MEMBER_2_NAME="..." --set ROLL_2=23I-0002 \
+        --set MEMBER_3_NAME="..." --set ROLL_3=23I-0003 --set SECTION=A
 
 Chapter order follows the course's required PDF content. CSV tables are rendered as tables,
 figures in docs/figures/ are embedded. Requires the Playwright Chromium already used by the E2E tests.

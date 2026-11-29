@@ -1,4 +1,4 @@
-"""Doc section 5 - controlled failure-and-recovery test for a state-changing operation.   owner: Member A
+"""Doc section 5 - controlled failure-and-recovery test for a state-changing operation.   owner: Member 3
 
 Operation: WF2 issue (writes Item.quantity_total, inventory.Transaction, RequisitionLineItem,
 Requisition.status and Notification inside one transaction.atomic block).
