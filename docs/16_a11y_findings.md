@@ -8,7 +8,7 @@
 |---|---|---|---|
 | axe-core via `@axe-core/playwright` | 4.10.1 (axe engine 4.10.3) | `tests/team/e2e/a11y/axe-scan.spec.ts`, tags `wcag2a, wcag2aa, wcag21a, wcag21aa, best-practice`; logged in as the screen's role | `reports/a11y/<before\|after>/axe-<screen>.json` + full-page screenshot |
 | Lighthouse (Node API) | 12.6.0 | `tests/team/e2e/a11y/lighthouse.mjs`, categories accessibility, best-practices, SEO | `reports/a11y/<before\|after>/lighthouse-<screen>.{json,html}`, `lighthouse-summary.json` |
-| Playwright usability task tests | 1.52.0 | `tests/team/e2e/usability/ux-tasks.spec.ts` | Playwright report |
+| Playwright usability task tests | 1.52.0 | `tests/team/e2e/usability/ux-tasks.spec.ts` | `reports/playwright/index.html` (full E2E run on `main` after PR #20: 35 passed, no expected failures) |
 
 **Logged-in Lighthouse.** Lighthouse audits whatever page the browser shows, so it must run in the session of a logged-in user. The runner starts Chromium with a remote-debugging port through a Playwright **persistent** context, logs in through the real login form, then points Lighthouse at the same browser. A first attempt with an isolated context audited the login page instead (redirect, no session cookie) and was discarded; every summary row therefore records `finalUrl`, and all four rows used here end on the intended screen (`/requisition/1/hod-approval/`, `/requisition/4/issue/`).
 
@@ -24,26 +24,26 @@ The `before` reports were produced with the same commands on the baseline templa
 
 ## 2. Findings (before the fix), merged
 
-Severity: S2 = blocks or seriously hinders a user group; S3 = degrades the experience; S4 = minor / technical. Risk: PR-7 for all rows.
+Severity: S2 = blocks or seriously hinders a user group; S3 = degrades the experience; S4 = minor / technical. Risk: every row is linked to **PR-7** in `docs/06_risk_register.md` (usability / accessibility).
 
-| # | Element / selector | Rule | Tools | Screens | User impact | Proposed fix | Sev | Status |
-|---|---|---|---|---|---|---|---|---|
-| A1 | `#notificationDropdown` (icon-only bell link) | `link-name` (axe: serious) | axe + Lighthouse | all logged-in screens | screen-reader users hear "link" with no purpose | `aria-label="Notifications"` | S2 | **fixed** |
-| A2 | card titles `<h5>` directly after the page `<h1>` | `heading-order` (axe: moderate) | axe + Lighthouse | HOD approval, issue items, dashboards | heading navigation skips levels; structure unclear | `<h2 class="h5">` (same look) | S3 | **fixed on HOD approval**; residual on issue items + dashboards |
-| A3 | `#sidebarMenu` and top navbar — two `<nav>` landmarks without distinct names | `landmark-unique` (axe: moderate) | axe | all logged-in screens | landmark list shows two identical "navigation" entries | `aria-label="Main menu"` / `aria-label="Top bar"` | S4 | **fixed** |
-| A4 | missing `<meta name="description">` | `meta-description` (SEO) | Lighthouse | all screens | none for users; SEO score 90 | meta description in `base.html` | S4 | **fixed** |
-| A5 | decision radios on HOD approval not grouped (`<label>` + radios, no `<fieldset>`/`<legend>`) | manual review | — (code review) | HOD approval | screen readers do not announce "Select Action" as the group name | `<fieldset>` + `<legend>` | S3 | **fixed** |
-| A6 | malformed attribute `<label classcol-md-6="text-muted small">Department</label>` (**F10**, code review) | manual review | — | HOD approval | label loses its styling; invalid HTML | `class="text-muted small"` | S4 | **fixed** |
-| A7 | server-side "Rejection reason is required." rendered inside the hidden reason section (**F20 #13**) | usability (UC-02 E2) | Playwright | HOD approval | user presses Submit, page reloads, no visible error — cannot tell what to fix | re-open the section that has an error, restore the chosen decision, `role="alert"` on errors | S2 | **fixed** |
-| A8 | issue-items `quantity_issued` and `notes` inputs — placeholder / column header only, no `<label>` (found while writing UC-03 A2) | manual review | — (axe accepts a placeholder as a name) | issue items | placeholder disappears while typing; name not tied to the row's item | `aria-label="Issue quantity for <code>"` or visually hidden label | S3 | residual |
-| A9 | KPI cards (white / `opacity-75` text on coloured cards) | `color-contrast` (axe: serious) | axe | HOD dashboard (4 nodes), Admin dashboard (6 nodes) | low-vision users cannot read the KPI captions | darker card colours or no opacity | S3 | residual |
-| A10 | icon-only "view" eye buttons `a[href="/requisition/<pk>/"]` | `link-name` (axe: serious) | axe | HOD dashboard (9 nodes), Admin dashboard (5 nodes) | "link" with no purpose, repeated per row | `aria-label="View <number>"` | S2 | residual |
-| A11 | empty KPI `<h2>` on the HOD dashboard | `empty-heading` (axe: minor) | axe | HOD dashboard (1 node) | empty heading announced | render the value or drop the heading | S4 | residual |
-| A12 | login page without `<main>` / `<h1>`, content outside landmarks | `landmark-one-main`, `page-has-heading-one`, `region` (axe: moderate) | axe | login | no landmark / heading to jump to | wrap in `<main>`, title as `<h1>` | S4 | residual |
+| # | Element / selector | Rule | Tools | Screens | User impact | Root cause | Proposed fix | Sev | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| A1 | `#notificationDropdown` (icon-only bell link) | `link-name` (axe: serious) | axe + Lighthouse | all logged-in screens | screen-reader users hear "link" with no purpose | link content is only an `<i class="bi bi-bell">` icon; no text alternative in `navbar.html` | `aria-label="Notifications"` | S2 | **fixed** |
+| A2 | card titles `<h5>` directly after the page `<h1>` | `heading-order` (axe: moderate) | axe + Lighthouse | HOD approval, issue items, dashboards | heading navigation skips levels; structure unclear | heading level chosen for visual size (`h5`), not document structure | `<h2 class="h5">` (same look) | S3 | **fixed on HOD approval**; residual on issue items + dashboards |
+| A3 | `#sidebarMenu` and top navbar — two `<nav>` landmarks without distinct names | `landmark-unique` (axe: moderate) | axe | all logged-in screens | landmark list shows two identical "navigation" entries | both `<nav>` elements in the shared layout were written without `aria-label` | `aria-label="Main menu"` / `aria-label="Top bar"` | S4 | **fixed** |
+| A4 | missing `<meta name="description">` | `meta-description` (SEO) | Lighthouse | all screens | none for users; SEO score 90 | `base.html` has no meta description | meta description in `base.html` | S4 | **fixed** |
+| A5 | decision radios on HOD approval not grouped (`<label>` + radios, no `<fieldset>`/`<legend>`) | manual review | — (code review) | HOD approval | screen readers do not announce "Select Action" as the group name | radios styled as cards under a plain `<label>`; no grouping element | `<fieldset>` + `<legend>` | S3 | **fixed** |
+| A6 | malformed attribute `<label classcol-md-6="text-muted small">Department</label>` (**F10**, code review) | manual review | — | HOD approval | label loses its styling; invalid HTML | typo in the template attribute (`class` merged with `col-md-6`) | `class="text-muted small"` | S4 | **fixed** |
+| A7 | server-side "Rejection reason is required." rendered inside the hidden reason section (**F20 #13**) | usability (UC-02 E2) | Playwright | HOD approval | user presses Submit, page reloads, no visible error — cannot tell what to fix | reason sections are shown only by client-side JS on click; after a server re-render nothing re-opens them | re-open the section that has an error, restore the chosen decision, `role="alert"` on errors | S2 | **fixed** |
+| A8 | issue-items `quantity_issued` and `notes` inputs — placeholder / column header only, no `<label>` (found while writing UC-03 A2) | manual review | — (axe accepts a placeholder as a name) | issue items | placeholder disappears while typing; name not tied to the row's item | formset fields rendered in table cells; the column header was assumed to act as the label | `aria-label="Issue quantity for <code>"` or visually hidden label | S3 | residual |
+| A9 | KPI cards (white / `opacity-75` text on coloured cards) | `color-contrast` (axe: serious) | axe | HOD dashboard (4 nodes), Admin dashboard (6 nodes) | low-vision users cannot read the KPI captions | white / `opacity-75` text on light Bootstrap backgrounds (`bg-info`, `bg-success`) | darker card colours or no opacity | S3 | residual |
+| A10 | icon-only "view" eye buttons `a[href="/requisition/<pk>/"]` | `link-name` (axe: serious) | axe | HOD dashboard (9 nodes), Admin dashboard (5 nodes) | "link" with no purpose, repeated per row | icon-only `<i class="bi bi-eye">` links without text | `aria-label="View <number>"` | S2 | residual |
+| A11 | empty KPI `<h2>` on the HOD dashboard | `empty-heading` (axe: minor) | axe | HOD dashboard (1 node) | empty heading announced | KPI `<h2>` rendered even when its value is empty | render the value or drop the heading | S4 | residual |
+| A12 | login page without `<main>` / `<h1>`, content outside landmarks | `landmark-one-main`, `page-has-heading-one`, `region` (axe: moderate) | axe | login | no landmark / heading to jump to | login uses `base.html`'s `auth_content` block, which has no `<main>` and no `<h1>` | wrap in `<main>`, title as `<h1>` | S4 | residual |
 
 Prioritisation: A7 and A1 first (S2, on the workflow's key screen), then the structural fixes on the same screen (A2, A3, A5, A6) because they share the same templates. A8–A12 are outside the fixed screen or need a design change (colours); they are recorded as residual risk for PR-7 in `docs/10_completion_report.md`.
 
-## 3. Fix and before/after (PR `fix/a11y-hod-approval-screen`, fixes F20 #13)
+## 3. Fix and before/after (PR #20 `fix/a11y-hod-approval-screen`, fixes F20 #13, merged 29 Nov with all CI jobs green)
 
 Changed: `templates/base.html` (A4), `templates/partials/navbar.html` + `sidebar.html` (A1, A3), `templates/requisition/hod_approval.html` (A2, A5, A6, A7). Why each works:
 * **aria-label** gives an icon-only link / a landmark an accessible name — the name screen readers announce.
