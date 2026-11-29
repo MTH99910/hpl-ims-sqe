@@ -18,9 +18,10 @@
 | Defects, RCA, Pareto, reports, PDF | shared | 8.5 | 4.3 | 17.0 | **9.2** | 2.1 | 2.5 Member 1 (1.6 on 26 Nov + 0.4 post-fix updates + 0.5 final PDF/package); Member 2's shared-document updates (AI-use rows, progress, completion report) are inside Member 2's 29 Nov session and counted in Member 2's rows | −73 % |
 | OpenAPI + generator + API tests + regeneration demo | 2 | 5.0 | 2.5 | 10.0 | **5.4** | 1.3 | 0.9 (0.6 on 27 Nov + 0.3 on 29 Nov) | −83 % |
 | Use cases UC-02/UC-04, usability, accessibility (+ fix) | 2 | 5.0 | 2.5 | 10.0 | **5.4** | 1.3 | 0.6 (0.3 on 27 Nov + 0.3 on 29 Nov) | −89 % |
+| Use cases UC-05/UC-06 + a11y of their two screens | 3 | 10.0 | 5.0 | 20.0 | **10.8** | 2.5 | *(logged at the end)* | |
 | **Total** | | **40.5** | | | **43.8** | **σ_total ≈ 3.4** | **14.4** (shared 5.1 + A 7.8 + B 1.5) | −67 % |
 
-**Ownership from 29 Nov (group of three).** Area 1 rows: Member 1 (M. Tahir Habib). Area 2 row: Member 2 (Abdul Rehman). Area 3 rows (use cases + E2E harness, security, performance + recovery, usability + accessibility) and use cases UC-05/UC-06: Member 3 (Asad Ahmed). The "Actuals logged by" column shows who did the hours recorded above; Member 3's own hours are added as a separate row when they are logged.
+**Ownership from 29 Nov (group of three).** Area 1 rows: Member 1 (M. Tahir Habib). Area 2 row: Member 2 (Abdul Rehman). Area 3 rows (use cases + E2E harness, security, performance + recovery, usability + accessibility) and use cases UC-05/UC-06: Member 3 (Asad Ahmed). The "Actuals logged by" column shows who did the hours recorded above; Member 3's row (UC-05/UC-06 and the accessibility scans of their two screens) uses M = 10 h from the time budget in Member 3's task plan (29 Nov, written before the work started), with the same O = 0.5 M / P = 2 M rule; the total line above does not include it until the actual is logged.
 
 **Reading the comparison.**
 * Member 1's completed areas took roughly **40–80 % less** than expected. The main reason is the tool-supported way of working (test code generated and executed in one session, reviewed afterwards) — the plan's M values assumed hand-written tests. The estimate is therefore not a good predictor for this way of working; the variance is systematic, not random.
